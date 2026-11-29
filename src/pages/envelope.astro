@@ -1,0 +1,560 @@
+---
+// A variant of the home hero: the same letter arrives sealed in a vellum
+// envelope (translucent, so the letter reads through it). Opening it folds
+// the top flap back, then the envelope drops away and the letter stays put,
+// ready to drag, peel and punch like on the home page.
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Abel Angel — Portfolio"
+  bodyClass="page-home no-links no-blocks env-wait"
+>
+  <link rel="stylesheet" href="/paper/paper.css" slot="head" />
+  <main id="home">
+    <section class="hero" aria-label="Introduction">
+      <div class="hero-page">
+        <div class="hero-main"><div id="slot" aria-hidden="true"></div></div>
+        <p class="env-hint" aria-hidden="true">Click the envelope to open it</p>
+        <a class="see-more" href="/#work">See my work ↓</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- The envelope, in three fixed layers around the paper's own (#stage,
+       z-index 2): the back under the letter, the pocket's front over it, and
+       the top flap, over it while sealed and under it once folded back (so it
+       slides down behind the letter). Each flap is a vellum layer (.vel: tint
+       and grain) cut to shape with a clip-path, so where flaps overlap the
+       vellum reads denser. The blur under them is one .frost layer over the
+       whole sealed face: in Chrome a frosted layer over another frosted layer
+       stops blurring. The shapes are set from the letter's size below. -->
+  <div class="env env-back" aria-hidden="true"><div class="frost"></div><div class="vel"></div></div>
+  <!-- The paper's layers: color blocks on the table, the sheet, and punched-out bits -->
+  <div id="blocks" aria-hidden="true"></div>
+  <div id="stage"></div>
+  <div id="chads"></div>
+
+  <!-- The letter printed onto the sheet (main.js puts it there) -->
+  <template id="letter">
+    <article class="note">
+      <time class="date"></time>
+      <p class="greeting">Hello World,</p>
+      <p class="body">I’m a <span class="em" data-block="1">product builder</span> who designs around people’s mental models.
+        <span class="thesis">Anyone can ship fast now, but fewer people stop to ask whether the thing should exist.</span></p>
+      <p class="signoff">Sincerely,</p>
+      <span class="sig"><svg class="signature" data-block="3" viewBox="0 0 73 9" shape-rendering="crispEdges" fill="#1C1C18" aria-hidden="true"><path d="M3 0h1v1h-1zM14 0h1v1h-1zM28 0h1v1h-1zM36 0h1v1h-1zM72 0h1v1h-1zM3 1h1v1h-1zM13 1h1v1h-1zM27 1h1v1h-1zM36 1h1v1h-1zM71 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM12 2h3v1h-3zM19 2h3v1h-3zM26 2h1v1h-1zM35 2h1v1h-1zM37 2h1v1h-1zM42 2h2v1h-2zM45 2h2v1h-2zM54 2h3v1h-3zM59 2h2v1h-2zM63 2h3v1h-3zM70 2h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM15 3h1v1h-1zM18 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM35 3h1v1h-1zM37 3h1v1h-1zM41 3h1v1h-1zM44 3h1v1h-1zM47 3h1v1h-1zM53 3h1v1h-1zM57 3h2v1h-2zM62 3h2v1h-2zM66 3h1v1h-1zM69 3h1v1h-1zM1 4h5v1h-5zM10 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM20 4h2v1h-2zM24 4h1v1h-1zM34 4h5v1h-5zM43 4h1v1h-1zM47 4h1v1h-1zM52 4h1v1h-1zM57 4h1v1h-1zM61 4h1v1h-1zM64 4h2v1h-2zM68 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM9 5h2v1h-2zM14 5h1v1h-1zM17 5h1v1h-1zM24 5h1v1h-1zM27 5h1v1h-1zM34 5h1v1h-1zM38 5h1v1h-1zM42 5h1v1h-1zM46 5h1v1h-1zM49 5h1v1h-1zM52 5h1v1h-1zM56 5h1v1h-1zM61 5h1v1h-1zM68 5h1v1h-1zM71 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM11 6h3v1h-3zM18 6h4v1h-4zM25 6h2v1h-2zM33 6h1v1h-1zM39 6h1v1h-1zM41 6h1v1h-1zM47 6h2v1h-2zM53 6h3v1h-3zM62 6h4v1h-4zM69 6h2v1h-2zM50 7h1v1h-1zM54 7h1v1h-1zM51 8h3v1h-3z"/></svg><span class="sig-text">Abel Angel</span></span>
+      <div class="links">
+        <a href="https://www.linkedin.com/in/abel-a-gonzalez"><span class="dither">LinkedIn ↗</span></a>
+        <a href="https://github.com/aagh-jr"><span class="dither">GitHub ↗</span></a>
+        <a href="mailto:abel.aagh@gmail.com"><span class="dither">Email ↗</span></a>
+        <a href="/resume.pdf"><span class="dither">Resume ↗</span></a>
+      </div>
+    </article>
+  </template>
+
+  <!-- Light from the top left (as the eye expects: lit from below, a
+       hollow reads as raised), for the letter's words pressed into the
+       paper: the glyphs become a soft hollow (blurred alpha, negative
+       height), lit, and foiled in gunmetal: the metal's tone follows the same
+       light (near black on the shaded walls, pale where it catches the light),
+       with a glint on top from a small light that follows the pointer (see
+       the gold glint script below). Over it go the light and shade on
+       the hollow's walls, in cool near black, and the shadow the top-left rim
+       casts on the metal inside. Flat paper lights to sin(45°) ≈ 0.707:
+       brighter than that is highlight, darker shade. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="paper-emboss" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB">
+      <feComponentTransfer in="SourceAlpha" result="solid">
+        <feFuncA type="linear" slope="4" />
+      </feComponentTransfer>
+      <feGaussianBlur in="solid" stdDeviation="0.75" result="bump" />
+      <feDiffuseLighting in="bump" surfaceScale="-1.6" diffuseConstant="1" lighting-color="#fff" result="lit">
+        <feDistantLight azimuth="225" elevation="45" />
+      </feDiffuseLighting>
+      <feColorMatrix in="lit" type="matrix"
+        values="0.55 0 0 0 -0.1  0.55 0 0 0 -0.08  0.58 0 0 0 -0.065  0 0 0 0 1" />
+      <feComposite in2="SourceAlpha" operator="in" result="gold" />
+      <feSpecularLighting in="bump" surfaceScale="-1.6" specularConstant="1.3" specularExponent="28" lighting-color="#ffffff">
+        <fePointLight class="gold-glint" x="-999" y="0" z="45" />
+      </feSpecularLighting>
+      <feComposite in2="SourceAlpha" operator="in" result="gloss" />
+      <feColorMatrix in="lit" type="matrix" result="hi"
+        values="0 0 0 0 1  0 0 0 0 0.99  0 0 0 0 0.97  2.6 0 0 0 -1.838" />
+      <feColorMatrix in="lit" type="matrix" result="lo"
+        values="0 0 0 0 0.1  0 0 0 0 0.11  0 0 0 0 0.13  -1.5 0 0 0 1.061" />
+      <feOffset in="solid" dx="0.6" dy="1" />
+      <feGaussianBlur stdDeviation="0.45" result="shifted" />
+      <feComposite in="solid" in2="shifted" operator="out" result="castShape" />
+      <feFlood flood-color="rgb(15 18 24)" flood-opacity="0.5" />
+      <feComposite in2="castShape" operator="in" result="cast" />
+      <feMerge>
+        <feMergeNode in="gold" />
+        <feMergeNode in="gloss" />
+        <feMergeNode in="cast" />
+        <feMergeNode in="lo" />
+        <feMergeNode in="hi" />
+      </feMerge>
+    </filter>
+    <!-- The same, finer, for the letter's thinner text strokes -->
+    <filter id="paper-emboss-text" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB">
+      <feComponentTransfer in="SourceAlpha" result="solid">
+        <feFuncA type="linear" slope="4" />
+      </feComponentTransfer>
+      <feGaussianBlur in="solid" stdDeviation="0.4" result="bump" />
+      <feDiffuseLighting in="bump" surfaceScale="-1.0" diffuseConstant="1" lighting-color="#fff" result="lit">
+        <feDistantLight azimuth="225" elevation="45" />
+      </feDiffuseLighting>
+      <feColorMatrix in="lit" type="matrix"
+        values="0.55 0 0 0 -0.1  0.55 0 0 0 -0.08  0.58 0 0 0 -0.065  0 0 0 0 1" />
+      <feComposite in2="SourceAlpha" operator="in" result="gold" />
+      <feSpecularLighting in="bump" surfaceScale="-1.0" specularConstant="1.3" specularExponent="28" lighting-color="#ffffff">
+        <fePointLight class="gold-glint" x="-999" y="0" z="45" />
+      </feSpecularLighting>
+      <feComposite in2="SourceAlpha" operator="in" result="gloss" />
+      <feColorMatrix in="lit" type="matrix" result="hi"
+        values="0 0 0 0 1  0 0 0 0 0.99  0 0 0 0 0.97  2.4 0 0 0 -1.697" />
+      <feColorMatrix in="lit" type="matrix" result="lo"
+        values="0 0 0 0 0.1  0 0 0 0 0.11  0 0 0 0 0.13  -1.1 0 0 0 0.778" />
+      <feOffset in="solid" dx="0.6" dy="1" />
+      <feGaussianBlur stdDeviation="0.35" result="shifted" />
+      <feComposite in="solid" in2="shifted" operator="out" result="castShape" />
+      <feFlood flood-color="rgb(15 18 24)" flood-opacity="0.45" />
+      <feComposite in2="castShape" operator="in" result="cast" />
+      <feMerge>
+        <feMergeNode in="gold" />
+        <feMergeNode in="gloss" />
+        <feMergeNode in="cast" />
+        <feMergeNode in="lo" />
+        <feMergeNode in="hi" />
+      </feMerge>
+    </filter>
+  </svg>
+
+  <!-- Light mode presses the letter's marked words and signature into the
+       paper (data-mark="in"); dark mode punches them out (no mark). Set on the
+       template before the paper starts, and again on every copy when the
+       theme flips, then the paper is nudged into rebuilding: its layout
+       check only rebuilds (and re-cuts) when the letter's box changes, so the
+       slot grows a pixel taller for a moment. -->
+  <script is:inline>
+    (() => {
+      const tpl = document.getElementById("letter");
+      let light;
+      const mark = () => {
+        const now = document.documentElement.dataset.theme !== "dark";
+        if (now === light) return false;
+        light = now;
+        const roots = [tpl.content, ...document.querySelectorAll("#slot, #stage .note")];
+        for (const root of roots)
+          for (const el of root.querySelectorAll("[data-block]")) {
+            if (light) el.setAttribute("data-mark", "in");
+            else el.removeAttribute("data-mark");
+          }
+        return true;
+      };
+      mark();
+      new MutationObserver(() => {
+        if (!mark()) return;
+        const slot = document.getElementById("slot");
+        slot.style.height = slot.getBoundingClientRect().height + 1 + "px";
+        setTimeout(() => (slot.style.height = ""), 250);
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    })();
+  </script>
+
+  <!-- The gold glint: the point light in each emboss filter sits over its
+       pressed word, at the pointer's x (in the word's own px, which is the
+       filter's user space), so the shine slides across the gold as the
+       pointer passes. Touch screens get one sweep when the sheet lands;
+       reduced motion holds it over the middle. -->
+  <script is:inline>
+    (() => {
+      const lights = [
+        ["#paper-emboss-text", '#stage .sheet .note span[data-mark="in"]'],
+        ["#paper-emboss", '#stage .sheet .note svg[data-mark="in"]'],
+      ].map(([f, el]) => ({ light: document.querySelector(`${f} .gold-glint`), el }));
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      // x: a screen x, or null to center the glint over each word
+      const place = (x) => {
+        for (const { light, el } of lights) {
+          const r = document.querySelector(el)?.getBoundingClientRect();
+          if (!r || !r.width) continue;
+          light.setAttribute("x", x == null ? r.width / 2 : x - r.left);
+          light.setAttribute("y", r.height / 2);
+        }
+      };
+      let x = null, queued = false;
+      const update = () => { queued = false; place(still.matches ? null : x); };
+      const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+      addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { x = e.clientX; queue(); } }, { passive: true });
+      addEventListener("scroll", queue, { passive: true });
+      addEventListener("resize", queue);
+      document.addEventListener("paper:landed", () => {
+        if (still.matches || matchMedia("(hover: hover)").matches) return queue();
+        const t0 = performance.now(), dur = 1400;
+        const step = (t) => {
+          const u = Math.min(1, (t - t0) / dur), e = u * u * (3 - 2 * u);
+          x = -100 + (innerWidth + 200) * e;
+          place(x);
+          if (u < 1) requestAnimationFrame(step);
+          else { x = null; place(null); }
+        };
+        requestAnimationFrame(step);
+      });
+    })();
+  </script>
+  <div class="env env-front" aria-hidden="true">
+    <div class="frost"></div>
+    <div class="vel side-l"></div>
+    <div class="vel side-r"></div>
+    <div class="vel bottom"></div>
+    <svg class="folds"></svg>
+  </div>
+  <div class="env env-flap">
+    <div class="flap-inner">
+      <div class="vel"></div>
+      <svg class="folds"></svg>
+    </div>
+    <button class="env-seal" type="button" aria-label="Open the envelope">open</button>
+  </div>
+
+  <!-- The paper's settings: no rise (the envelope brings the letter in), and
+       presses on the envelope never reach the sheet under it. -->
+  <script is:inline>
+    window.PAPER_CONFIG = {
+      border: "hills", keys: false, ignore: ".env", fall: "cubes", intro: "none",
+    };
+    window.PAPER_SHADERS_DIST = "/paper/vendor/paper-shaders@0.0.82/";
+  </script>
+  <script is:inline src="/paper/paper-texture.js"></script>
+  <script is:inline src="/paper/paper-shader.js"></script>
+  <script is:inline src="/paper/main.js"></script>
+
+  <!-- The envelope: drawn once the letter's sheet is ready, rises in with
+       it, and opens on a click (or the seal button). -->
+  <script is:inline>
+    (() => {
+      const $ = (s) => document.querySelector(s);
+      const slot = $("#slot"), stage = $("#stage"), chads = $("#chads"), home = $("#home");
+      const back = $(".env-back"), front = $(".env-front"), flap = $(".env-flap");
+      const inner = flap.querySelector(".flap-inner"), seal = $(".env-seal");
+      const parts = [back, front, flap];
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const PAD = 18; // envelope margin around the letter, px (less on a phone)
+      let box = null, state = "wait";
+
+      const frost = front.querySelector(".frost");
+      // Where segments ab and cd cross, or null
+      const cross = ([ax, ay], [bx, by], [cx, cy], [dx, dy]) => {
+        const d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx);
+        if (!d) return null;
+        const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d;
+        const u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d;
+        return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [ax + t * (bx - ax), ay + t * (by - ay)] : null;
+      };
+      const poly = (pts) => `polygon(${pts.map(([x, y]) => `${x}px ${y}px`).join(",")})`;
+      const line = (pts) => pts.map(([x, y]) => `${x},${y}`).join(" ");
+      // Each fold edge: a soft shadow on the layer under it, a fine dark
+      // line, and the light catching the fold just inside.
+      const edge = (pts) => `
+        <polyline points="${line(pts)}" class="f-shadow"/>
+        <polyline points="${line(pts)}" class="f-line"/>
+        <polyline points="${line(pts)}" class="f-light"/>`;
+
+      function layout() {
+        const r = slot.getBoundingClientRect();
+        const pad = Math.max(6, Math.min(PAD, Math.floor(r.left) - 6));
+        const w = Math.round(r.width + pad * 2), h = Math.round(r.height + pad * 2);
+        const x = Math.round(r.left - pad), y = Math.round(r.top - pad);
+        const cx = w / 2;
+        const fd = Math.round(Math.min(w * 0.42, h * 0.42)); // top flap depth
+        const sy = Math.round(h * 0.52);                     // side flaps' tips
+        const bh = Math.round(Math.min(h * 0.58, w * 0.66)); // bottom flap height
+        box = { x, y, w, h, fd };
+        for (const el of parts)
+          Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+
+        const L = [[0, 0], [cx + 6, sy - 4], [cx + 6, sy + 4], [0, h]];
+        const R = [[w, 0], [cx - 6, sy - 4], [cx - 6, sy + 4], [w, h]];
+        const B = [[0, h], [0, h - 4], [cx - 22, h - bh + 8], [cx, h - bh], [cx + 22, h - bh + 8], [w, h - 4], [w, h]];
+        const T = [[0, 0], [w, 0], [cx + 22, fd - 8], [cx, fd], [cx - 22, fd - 8]];
+        front.querySelector(".side-l").style.clipPath = poly(L);
+        front.querySelector(".side-r").style.clipPath = poly(R);
+        front.querySelector(".bottom").style.clipPath = poly(B);
+        inner.querySelector(".vel").style.clipPath = poly(T);
+        // The frost: one outline, never overlapping pieces (Chrome cuts
+        // overlaps out of a clip path). Sealed, it's the whole face. Once the
+        // flap lifts, it's the pocket: the face minus the V between the side
+        // flaps' top edges, down to the bottom flap's tip.
+        const i1 = cross(L[0], L[1], B[1], B[2]), i2 = cross(R[0], R[1], B[5], B[4]);
+        const notch = i1 && i2 ? [i1, ...B.slice(2, 5), i2]
+          : [cross(L[0], L[1], R[0], R[1]) || [cx, sy]];
+        box.sealed = "inset(0)";
+        box.pocket = poly([[0, 0], ...notch, [w, 0], [w, h], [0, h]]);
+        frost.style.clipPath = state === "wait" || state === "closed" ? box.sealed : box.pocket;
+        front.querySelector(".folds").innerHTML =
+          edge(L.slice(0, 4)) + edge(R.slice(0, 4)) + edge(B.slice(1, 6));
+        inner.querySelector(".folds").innerHTML = edge(T.slice(1).concat([T[0]]));
+        seal.style.left = cx + "px";
+        seal.style.top = fd - 30 + "px";
+      }
+
+      // The vellum: Paper Shaders' paper texture with the paper editor's
+      // vellum settings (smooth, light grain), or the generator without WebGL2.
+      async function texture() {
+        const S = Math.max(box.w, box.h);
+        let cv;
+        try {
+          if (!window.paperShaderSupported?.()) throw new Error("no WebGL2");
+          const px = Math.min(2048, Math.ceil(S * Math.min(3, Math.max(2, devicePixelRatio || 1))));
+          const k = 0.55;
+          cv = await renderPaperShader(px, {
+            paper: [246, 244, 239, 0.4], shadow: [204 * k, 197 * k, 185 * k, 0.28],
+            roughness: 0.2, roughnessSize: 0.2, fiber: 0.25, fiberSize: 0.15, seed: 11, scale: 527 / S,
+          });
+        } catch {
+          cv = drawParchment(Math.round((S * 1024) / 527), { cloud: 0.3, fibers: 450, specks: 30 });
+        }
+        const url = await new Promise((res) => cv.toBlob((b) => res(URL.createObjectURL(b)), "image/png"));
+        const css = document.createElement("style");
+        css.textContent = `.vel { background-image:url("${url}"); background-size:${S}px ${S}px; }`;
+        document.head.append(css);
+      }
+
+      const slide = (els, from, to, opts) =>
+        Promise.all(els.map((el) => el.animate(
+          [{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }], opts).finished));
+
+      // Letter and envelope rise in together from below the screen.
+      async function arrive() {
+        layout();
+        await texture();
+        document.body.classList.remove("env-wait");
+        state = "closed";
+        if (still) return;
+        const dy = innerHeight - box.y + 40;
+        await slide([...parts, stage, chads], dy, 0, { duration: 1500, easing: "cubic-bezier(.16,1,.3,1)" });
+      }
+
+      async function open() {
+        if (state !== "closed") return;
+        state = "opening";
+        home.classList.add("is-opening");
+        await seal.animate(
+          [{ opacity: 1, transform: "translate(-50%,-50%) scale(1)" },
+           { opacity: 0, transform: "translate(-50%,-50%) scale(.6) rotate(-18deg)" }],
+          { duration: still ? 1 : 200, easing: "ease-in", fill: "forwards" }).finished;
+        if (still) {
+          await Promise.all(parts.map((el) => el.animate({ opacity: [1, 0] },
+            { duration: 400, fill: "forwards" }).finished));
+        } else {
+          // The flap folds back over its hinge: to edge-on, then past it,
+          // where it drops behind the letter and shows its inside. Its share
+          // of the frost goes as it starts to lift.
+          frost.style.clipPath = box.pocket;
+          await inner.animate({ transform: ["scaleY(1)", "scaleY(0)"] },
+            { duration: 280, easing: "cubic-bezier(.55,0,1,.45)", fill: "forwards" }).finished;
+          flap.classList.add("is-open");
+          await inner.animate({ transform: ["scaleY(0)", "scaleY(-1)"] },
+            { duration: 420, easing: "cubic-bezier(0,.55,.45,1)", fill: "forwards" }).finished;
+          await new Promise((r) => setTimeout(r, 160));
+          // Then the envelope drops away; the letter stays where it is.
+          const dy = innerHeight - box.y + box.fd + 40;
+          await slide(parts, 0, dy, { duration: 900, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
+        }
+        parts.forEach((el) => el.remove());
+        state = "gone";
+        home.classList.add("is-landed");
+        document.dispatchEvent(new Event("paper:landed"));
+      }
+
+      for (const el of [front, inner]) el.addEventListener("click", open);
+      seal.addEventListener("click", (e) => { e.stopPropagation(); open(); });
+      addEventListener("resize", () => { if (state === "closed") layout(); });
+
+      // Start once the fonts are in and the paper has drawn its sheet.
+      const ready = () => stage.classList.contains("ready");
+      document.fonts.ready.then(() => {
+        if (ready()) return arrive();
+        const mo = new MutationObserver(() => { if (ready()) { mo.disconnect(); arrive(); } });
+        mo.observe(stage, { attributes: true, attributeFilter: ["class"] });
+      });
+    })();
+  </script>
+</BaseLayout>
+
+<style is:global>
+  body.page-home {
+    background: var(--paper);
+  }
+  /* The sheet (and its falling bits) stays on top of the page below it;
+     it scrolls away with the hero (see scrollPaper). */
+  body.page-home #stage,
+  body.page-home #chads {
+    z-index: 2;
+  }
+  /* Pressed in (light mode): the marked words and signature are drawn only
+     by #paper-emboss's gold foil, light and shade, so the ink color just has
+     to be opaque. The stroke closes the hairline seams between the signature's
+     pixel rows. Overrides paper.css's own flat pressed-in style. Not gated
+     on .effects-off like paper.css: intro "b" keeps effects off until the
+     sheet lands, and the pressed words should read embossed on the way up. */
+  body.page-home:not(.editing) .sheet .note [data-mark="in"] {
+    color: #000;
+    font-weight: 500; /* fuller strokes to raise; same advance in a mono */
+    text-shadow: none;
+    filter: url(#paper-emboss-text);
+  }
+  body.page-home:not(.editing) .sheet .note svg[data-mark="in"] {
+    filter: url(#paper-emboss);
+    fill: #000;
+    stroke: #000;
+    stroke-width: 0.12;
+  }
+  body.page-home:not(.editing) .flap .note [data-mark] {
+    filter: none;
+  }
+  /* Before the punch (dark mode), the words to be punched are printed like
+     the rest of the letter: in near-black they'd read as holes onto the dark
+     table before anything has been cut. */
+  body.page-home.effects-off .sheet .note [data-block]:not([data-mark]) {
+    color: var(--ink-muted);
+  }
+  body.page-home.effects-off .sheet .note svg[data-block]:not([data-mark]) {
+    fill: var(--ink-muted);
+  }
+</style>
+
+<style is:global>
+  /* Hidden until the envelope and letter are both drawn */
+  body.env-wait #stage,
+  body.env-wait .env { visibility: hidden; }
+
+  .env {
+    position: fixed;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .env-back { z-index: 1; }
+  .env-front { z-index: 3; pointer-events: auto; cursor: pointer; }
+  .env-flap { z-index: 3; }
+  .env-flap.is-open { z-index: 1; }
+  .flap-inner {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 0;
+    pointer-events: none;
+  }
+  .env-flap:not(.is-open) .flap-inner .vel { pointer-events: auto; cursor: pointer; }
+
+  /* Vellum: a pale, see-through sheet that frosts what's under it. The
+     texture image comes from the script (one tile across the envelope). */
+  .env .vel,
+  .env .frost {
+    position: absolute;
+    inset: 0;
+  }
+  .env .vel { background-color: rgb(226 221 210 / 0.22); }
+  .env .frost {
+    -webkit-backdrop-filter: blur(2.5px) contrast(0.86) brightness(1.05) saturate(0.8);
+            backdrop-filter: blur(2.5px) contrast(0.86) brightness(1.05) saturate(0.8);
+  }
+  .env-back .frost,
+  .env-back .vel {
+    clip-path: inset(0 round 6px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7);
+  }
+  /* The flap's inside, once folded back, is a touch more shaded */
+  .env-flap.is-open .vel { background-color: rgb(206 199 186 / 0.34); }
+
+  .env .folds {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke-linejoin: round;
+  }
+  .f-shadow { stroke: rgb(60 45 20 / 0.16); stroke-width: 3; filter: blur(1.5px); transform: translateY(1px); }
+  .f-line { stroke: rgb(110 92 62 / 0.28); stroke-width: 0.8; }
+  .f-light { stroke: rgb(255 253 246 / 0.75); stroke-width: 0.8; transform: translate(0, 1px); }
+
+  /* The seal: a little ink sticker at the flap's tip, which opens it */
+  .env-seal {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    transform: translate(-50%, -50%);
+    border: 0;
+    border-radius: 50%;
+    background: #1c1c18;
+    color: #f2ede3;
+    font: 500 12px/1 "Geist Mono", ui-monospace, monospace;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: inset 0 0 0 3px #1c1c18, inset 0 0 0 4px rgb(242 237 227 / 0.35),
+      0 2px 6px rgb(30 22 10 / 0.25);
+    transition: scale 0.2s ease;
+  }
+  .env-seal:hover { scale: 1.06; }
+  .env-seal:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  :root[data-theme="dark"] .env .vel { background-color: rgb(226 221 210 / 0.16); }
+</style>
+
+<style>
+  #home {
+    --ink: #1c1c18;
+    font-family: "SF Compact Rounded", ui-rounded, system-ui, -apple-system, sans-serif;
+  }
+  :global(:root[data-theme="dark"]) #home { --ink: #ecebe6; }
+
+  .hero { height: 100vh; height: 100svh; }
+  .hero-page {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 56px 16px 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .hero-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: clamp(12px, calc((100vh - 860px) / 2), 48px) 0;
+  }
+  .env-hint,
+  .see-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0 0 32px;
+    font-family: "Geist Mono", ui-monospace, monospace;
+    font-size: 14px;
+    color: var(--ink-nav);
+    text-decoration: none;
+  }
+  /* The hint and "See my work" share a spot: one gives way to the other */
+  .env-hint { transition: opacity 0.3s ease; }
+  .is-opening .env-hint { opacity: 0; }
+  .see-more {
+    position: absolute;
+    bottom: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s 0.4s;
+  }
+  .is-landed .see-more {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.5s ease 0.15s;
+  }
+  .see-more:hover { color: var(--ink); }
+  .see-more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+</style>

@@ -6,7 +6,8 @@
   //   border  the starting border ('none' or a name in BORDERS)
   //   keys    false turns off the H (punch) and T (type) shortcuts
   //   ignore  a selector; pointer presses and hovers over it never reach the paper
-  //   intro   'a' or 'b' (see Intro), unless ?intro= picks one
+  //   intro   'a' or 'b' (see Intro), unless ?intro= picks one; 'none' starts the sheet in
+  //           place with no rise (the page says when it's 'landed', e.g. the envelope variant)
   //   fall    how punched-out letters fall: 'leaf' swings them whole, 'bend' also bends them
   //           like falling paper, the middle leading and the ends trailing like tails, and
   //           'cubes' breaks each letter into little cubes that drop off the screen in 600ms
@@ -1435,7 +1436,7 @@
 
   const introParam = new URLSearchParams(location.search).get('intro');
   let introVariant = (introParam || CONFIG.intro) === 'b' ? 'b' : 'a';
-  let introPending = true;          // the first build plays it; rebuilds on resize don't
+  let introPending = !!introParam || CONFIG.intro !== 'none';   // the first build plays it; rebuilds on resize don't
   const introBtns = document.querySelectorAll('[data-intro]');
 
   function startIntro(p, t0 = 0) {

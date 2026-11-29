@@ -129,10 +129,11 @@ body {
 /* ── Section ── */
 .ea-section { gap: var(--s-label); }
 .ea-slabel {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 20px; /* matches Binu's SectionLabel */
+  font-weight: 600;
+  line-height: 1.2;
   color: var(--muted);
-  padding-bottom: var(--s-caption);
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -185,8 +186,11 @@ body {
 }
 .ea-meta {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--s-intro) var(--s-stack);
+}
+@media (max-width: 760px) {
+  .ea-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .ea-hero-stage {
   background: var(--green-bg);
@@ -195,29 +199,23 @@ body {
   display: flex;
   justify-content: center;
 }
-.ea-item-card {
-  background: #FFFFFF;
-  border-radius: 20px;
-  padding: var(--s-intro);
+/* Hero: final bedroom with the real PC card popped over it */
+.ea-hero-shot {
+  position: relative;
   width: 100%;
-  max-width: 560px;
-  box-sizing: border-box;
-  gap: var(--s-tile);
-  box-shadow: 0 1px 2px rgba(22, 24, 26, 0.06), 0 12px 32px rgba(46, 107, 58, 0.14);
+  max-width: 880px;
 }
-.ea-item-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--s-tile);
-  flex-wrap: wrap;
+.ea-hero-scene { border: 0; box-shadow: 0 1px 2px rgba(22, 24, 26, 0.06), 0 12px 32px rgba(46, 107, 58, 0.14); }
+.ea-hero-card {
+  position: absolute;
+  right: -2%;
+  bottom: -6%;
+  width: 26%;
+  height: auto;
+  border-radius: 12px;
+  image-rendering: pixelated;
+  box-shadow: 0 16px 40px rgba(22, 24, 26, 0.28);
 }
-.ea-item-name { font-size: 17px; font-weight: 600; }
-.ea-item-fact { color: #4A4F55; }
-.ea-gap-4 { gap: 4px; } /* meter mock only */
-.ea-meter { display: flex; gap: 6px; } /* meter mock only */
-.ea-meter > span { flex: 1 1 0; height: 12px; border-radius: 6px; background: #E4E5E2; }
-.ea-meter > .on { background: #1F7A4A; }
 
 /* ── Cards ── */
 .ea-card {

@@ -1,0 +1,130 @@
+/* PORTFOLIO PREVIEW: Binu covers from real screenshots (BinuShots.tsx).
+   Designed at 759 × 356 (the home card's ratio); the home page grows the
+   stage to the card's full width. */
+
+.bs .ss-stage {
+  --bs-ground: #eaf1fe; /* Binu's accent ground */
+  --bs-line: rgba(18, 24, 31, 0.1);
+  --bs-shadow: 0 1px 2px rgba(18, 24, 31, 0.06), 0 22px 44px -24px rgba(28, 48, 90, 0.45);
+  --bs-ease: cubic-bezier(0.45, 0, 0.2, 1);
+  border-radius: 0;
+  background: var(--bs-ground);
+  font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.bs img {
+  display: block;
+  -webkit-user-drag: none;
+}
+
+/* A plain browser around a real page: three dots and the real address */
+.bs .bs-browser {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--bs-line), var(--bs-shadow);
+}
+.bs .bs-bar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  border-bottom: 1px solid var(--bs-line);
+  background: #f7f8fa;
+}
+.bs .bs-lights {
+  position: absolute;
+  left: 10px;
+  display: flex;
+  gap: 5px;
+}
+.bs .bs-lights i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #d9dde3;
+}
+.bs .bs-url {
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 14px;
+  color: #6b7380;
+}
+.bs .bs-viewport {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+.bs .bs-viewport img {
+  width: 100%;
+  height: auto;
+}
+
+/* ── 2 · Product page ── */
+.bs-product .bs-browser {
+  left: 40px;
+  top: 28px;
+  width: 679px;
+  height: 372px;
+}
+.bs-product .bs-pr-page {
+  transition: transform 2600ms var(--bs-ease);
+}
+.bs-product .bs-pr-page[data-down] {
+  transform: translateY(-262px);
+}
+
+/* ── 3 · Catalog ── */
+.bs-catalog .bs-browser {
+  left: 40px;
+  top: 28px;
+  width: 840px;
+  height: 372px;
+}
+.bs-catalog .bs-ca-page {
+  transition: transform 3600ms var(--bs-ease);
+}
+.bs-catalog .bs-ca-page[data-down] {
+  transform: translateY(-330px);
+}
+
+/* ── 4 · Three pages ── */
+.bs-pages .bs-pg {
+  transition: transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bs-pages .bs-pg--center {
+  left: 170px;
+  top: 34px;
+  width: 420px;
+  height: 340px;
+  z-index: 2;
+}
+.bs-pages .bs-pg--left,
+.bs-pages .bs-pg--right {
+  top: 66px;
+  width: 360px;
+  height: 320px;
+}
+.bs-pages .bs-pg--left {
+  left: -150px;
+}
+.bs-pages .bs-pg--right {
+  left: 549px;
+}
+.bs-pages [data-spread] .bs-pg--left {
+  transform: translateX(-34px);
+}
+.bs-pages [data-spread] .bs-pg--right {
+  transform: translateX(34px);
+}
+.bs-pages [data-spread] .bs-pg--center {
+  transform: translateY(-8px);
+}

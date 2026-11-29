@@ -1,7 +1,7 @@
 // PORTFOLIO PREVIEW: Binu routine page + clash check. Animated faux UI for the portfolio case
 // study, rebuilt from apps/web; not app code and never imported by it.
 // Exports: RoutinePage (full width, 1440 × 757); RoutineTile (480 × 322).
-// Status: DONE, not wired in. Workspace guide: design/portfolio-previews/HANDOFF.md
+// Status: wired into binu.astro. Updated 2026-11-29 to match the current skinsavior source.
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Stage } from '../../stageshow/kit/stage'
@@ -288,7 +288,8 @@ const SearchScan = () => (
   </svg>
 )
 
-// SiteNavView, signed in: the wordmark and links in one frosted pill, the
+// SiteNavView, signed in (links as of 2026-11-25: Discover replaced Search and
+// For you): the wordmark and links in one frosted pill, the
 // search pill and the account circle on the right; the header itself is clear
 function Nav({ mode }: { mode: Mode }) {
   return (
@@ -297,10 +298,9 @@ function Nav({ mode }: { mode: Mode }) {
         <span className="rp-wordmark">binu</span>
         {mode === 'desktop' && (
           <span className="rp-links">
-            <span>Search</span>
+            <span>Discover</span>
             <span>Products</span>
             <span>Ingredients</span>
-            <span>For you</span>
             <span>Brands</span>
           </span>
         )}
