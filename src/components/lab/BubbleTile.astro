@@ -1,0 +1,101 @@
+---
+// Lab tile: the thin-film soap bubble from the Binu design lab. A live
+// WebGL bubble (BubbleFilm.js) that drifts, leans toward the pointer and
+// shivers when the pointer passes. three.js is only loaded when the tile
+// nears the viewport; until then (or without WebGL) the backdrop and a faint
+// ring stand in. Still frame under reduced motion.
+import LabTile from "./LabTile.astro";
+---
+
+<LabTile
+  area="bubble"
+  i={4}
+  title="Soap film"
+  kind="Shader"
+  summary="A soap-bubble shader whose colours come from real thin-film interference, computed per wavelength and baked into a lookup table."
+>
+  <bubble-film class="bubble-stage">
+    <span class="bubble-ring" aria-hidden="true"></span>
+  </bubble-film>
+</LabTile>
+
+<script>
+  class BubbleFilm extends HTMLElement {
+    private dispose?: () => void;
+    private io?: IntersectionObserver;
+    private gone = false;
+
+    connectedCallback() {
+      this.gone = false;
+      this.io = new IntersectionObserver(
+        ([e]) => {
+          if (!e.isIntersecting) return;
+          this.io?.disconnect();
+          import("./BubbleFilm.js").then(({ mountBubble }) => {
+            if (!this.gone) this.dispose = mountBubble(this);
+          });
+        },
+        { rootMargin: "200px" },
+      );
+      this.io.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.gone = true;
+      this.io?.disconnect();
+      this.dispose?.();
+      this.dispose = undefined;
+      this.classList.remove("is-live");
+    }
+  }
+  if (!customElements.get("bubble-film")) customElements.define("bubble-film", BubbleFilm);
+</script>
+
+<style>
+  /* The canvas draws the same backdrop itself (it reads these two colours),
+     so the swap from placeholder to live bubble doesn't flash. */
+  .bubble-stage {
+    --bubble-bg-a: #eef2f4;
+    --bubble-bg-b: #c8d2d8;
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: radial-gradient(130% 130% at 30% 22%, var(--bubble-bg-a) 0%, var(--bubble-bg-b) 100%);
+  }
+  :global(:root[data-theme="dark"]) .bubble-stage {
+    --bubble-bg-a: #302f2a;
+    --bubble-bg-b: #171612;
+  }
+  .bubble-stage :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+  .bubble-stage.is-live :global(canvas) { opacity: 1; }
+
+  /* Placeholder: a faint film outline where the big bubble will be. */
+  .bubble-ring {
+    position: absolute;
+    left: 60%;
+    top: 45%;
+    height: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+      inset 6px -8px 18px rgba(180, 150, 230, 0.18),
+      inset -6px 8px 18px rgba(140, 210, 200, 0.18);
+    transition: opacity 500ms ease;
+  }
+  .bubble-stage.is-live .bubble-ring { opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bubble-stage :global(canvas),
+    .bubble-ring { transition: none; }
+  }
+</style>

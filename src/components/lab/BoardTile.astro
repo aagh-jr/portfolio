@@ -1,0 +1,82 @@
+---
+// The metal memo board in the Lab: a live 3D slab of brushed steel that
+// turns toward the pointer so its sheen rolls across the face. Two dots
+// swap the finish. Not linked: /board-test is deliberately unlisted.
+import LabTile from "./LabTile.astro";
+import BoardTileView from "./BoardTileView";
+---
+
+<LabTile
+  area="board"
+  i={2}
+  title="Memo board"
+  kind="3D material"
+  summary="A brushed-metal memo board in WebGL, with an anisotropic sheen that slides across the grain as you move."
+>
+  <BoardTileView client:visible />
+</LabTile>
+
+<style>
+  :global(.lab-tile .board-tile-view) {
+    position: absolute;
+    inset: 0;
+    touch-action: pan-y;
+    /* A soft pool of light on the wall behind the board. */
+    background: radial-gradient(70% 55% at 45% 40%, rgba(255, 255, 255, 0.45), transparent 70%);
+  }
+  :global(:root[data-theme="dark"] .lab-tile .board-tile-view) {
+    background: radial-gradient(70% 55% at 45% 40%, rgba(255, 255, 255, 0.05), transparent 70%);
+  }
+  :global(.lab-tile .board-tile-canvas) {
+    position: absolute !important;
+    inset: 0;
+    transition: opacity 500ms ease;
+  }
+  :global(.lab-tile .board-tile-finishes) {
+    position: absolute;
+    top: clamp(10px, 1.2vw, 16px);
+    right: clamp(10px, 1.2vw, 16px);
+    display: flex;
+    gap: 2px;
+    z-index: 3;
+  }
+  :global(.lab-tile .board-tile-finishes button) {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    border-radius: 50%;
+  }
+  :global(.lab-tile .board-tile-finishes span) {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow:
+      inset 0 0 0 0.5px rgba(0, 0, 0, 0.25),
+      0 0 0 2px transparent;
+    transition: box-shadow 200ms ease;
+  }
+  :global(.lab-tile .board-tile-finishes button[aria-pressed="true"] span) {
+    box-shadow:
+      inset 0 0 0 0.5px rgba(0, 0, 0, 0.25),
+      0 0 0 2px rgba(216, 224, 228, 0.9),
+      0 0 0 3px #1c1c18;
+  }
+  :global(:root[data-theme="dark"] .lab-tile .board-tile-finishes button[aria-pressed="true"] span) {
+    box-shadow:
+      inset 0 0 0 0.5px rgba(0, 0, 0, 0.25),
+      0 0 0 2px #25241f,
+      0 0 0 3px #e9e7e1;
+  }
+  :global(.lab-tile .board-tile-finishes button:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.lab-tile .board-tile-canvas) { transition: none; }
+  }
+</style>

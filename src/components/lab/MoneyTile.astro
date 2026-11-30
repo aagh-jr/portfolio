@@ -1,0 +1,338 @@
+---
+// Brighter Future, distilled: one savings goal card from the app. At rest
+// the goal is barely started; hovering the tile (or tapping it) plays the
+// savings forward. The ring fills, the saved amount counts up and each
+// product lights up the moment the money covers it, cheapest first: the
+// same rule as the app's affordableCount. All numbers are made up.
+import LabTile from "./LabTile.astro";
+
+const target = 1800;
+const rest = 150;
+const products = [
+  { name: "Strap", price: 60 },
+  { name: "Bag", price: 140 },
+  { name: "Lens", price: 320 },
+  { name: "Camera", price: 1280 },
+];
+const C = 2 * Math.PI * 17;
+function canBuy(saved: number) {
+  let left = saved, n = 0;
+  for (const p of products) { if (p.price > left) break; left -= p.price; n++; }
+  return n;
+}
+const restCount = canBuy(rest);
+const restPct = Math.floor((rest / target) * 100);
+---
+
+<LabTile
+  area="money"
+  i={8}
+  title="Brighter Future"
+  kind="Finance app"
+  summary="A local-first finance app: paste store links into a savings goal, link the account holding the money, and it tells you how many of those things you can already buy."
+  bg="#efeee6"
+>
+  <div
+    class="bf"
+    data-bf
+    data-target={target}
+    data-rest={rest}
+    data-to="1180"
+    data-prices={products.map((p) => p.price).join(",")}
+  >
+    <div class="bf-beam" aria-hidden="true"></div>
+    <div class="bf-area">
+    <div class="bf-card" role="img" aria-label="Savings goal: Camera kit. Can buy 3 of 4 products once 1,180 of 1,800 dollars is saved.">
+      <div class="bf-ring">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <circle class="bf-track" cx="20" cy="20" r="17" />
+          <circle
+            class="bf-fill"
+            data-ring
+            cx="20"
+            cy="20"
+            r="17"
+            stroke-dasharray={C.toFixed(2)}
+            stroke-dashoffset={(C * (1 - rest / target)).toFixed(2)}
+          />
+        </svg>
+        <span class="bf-pct"><span data-pct>{restPct}</span>%</span>
+      </div>
+      <div class="bf-body">
+        <p class="bf-name">Camera kit</p>
+        <p class="bf-buy">
+          Can buy <strong data-count>{restCount}</strong><span class="bf-of"> of {products.length}</span>
+        </p>
+        <ul class="bf-items" aria-hidden="true">
+          {products.map((p, k) => (
+            <li class:list={["bf-item", { "is-got": k < restCount }]} data-item>
+              <svg viewBox="0 0 16 16">
+                {p.name === "Strap" && <path d="M3 4c2 6 8 6 10 0M3 4v2M13 4v2" />}
+                {p.name === "Bag" && <><rect x="3" y="6" width="10" height="7" rx="1.5" /><path d="M6 6V4.5a2 2 0 0 1 4 0V6" /></>}
+                {p.name === "Lens" && <><circle cx="8" cy="8" r="5" /><circle cx="8" cy="8" r="2" /></>}
+                {p.name === "Camera" && <><rect x="2.5" y="5" width="11" height="7.5" rx="1.5" /><circle cx="8" cy="8.75" r="2.2" /><path d="M6 5l1-1.5h2L10 5" /></>}
+              </svg>
+            </li>
+          ))}
+        </ul>
+        <p class="bf-saved">
+          <span data-saved>${rest.toLocaleString("en-US")}</span> of ${target.toLocaleString("en-US")}
+        </p>
+      </div>
+    </div>
+    </div>
+  </div>
+</LabTile>
+
+<script>
+  function initMoneyTiles() {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    document.querySelectorAll<HTMLElement>("[data-bf]").forEach((el) => {
+      if (el.dataset.bfReady) return;
+      el.dataset.bfReady = "1";
+      const tile = el.closest<HTMLElement>(".lab-tile") ?? el;
+      const target = Number(el.dataset.target);
+      const rest = Number(el.dataset.rest);
+      const to = Number(el.dataset.to);
+      const prices = (el.dataset.prices ?? "").split(",").map(Number);
+      const ring = el.querySelector<SVGCircleElement>("[data-ring]")!;
+      const pct = el.querySelector<HTMLElement>("[data-pct]")!;
+      const count = el.querySelector<HTMLElement>("[data-count]")!;
+      const saved = el.querySelector<HTMLElement>("[data-saved]")!;
+      const items = [...el.querySelectorAll<HTMLElement>("[data-item]")];
+      const C = 2 * Math.PI * 17;
+      let value = rest;
+      let raf = 0;
+
+      const canBuy = (s: number) => {
+        let left = s, n = 0;
+        for (const p of prices) { if (p > left) break; left -= p; n++; }
+        return n;
+      };
+      const paint = (s: number) => {
+        const n = canBuy(s);
+        ring.style.strokeDashoffset = String(C * (1 - s / target));
+        pct.textContent = String(Math.floor((s / target) * 100));
+        saved.textContent = "$" + Math.round(s).toLocaleString("en-US");
+        count.textContent = String(n);
+        items.forEach((it, k) => it.classList.toggle("is-got", k < n));
+      };
+      const go = (end: number) => {
+        cancelAnimationFrame(raf);
+        if (reduce.matches) { value = end; paint(end); return; }
+        const start = value;
+        const dur = end > start ? 1300 : 600;
+        const t0 = performance.now();
+        const step = (now: number) => {
+          const t = Math.max(0, Math.min(1, (now - t0) / dur));
+          const e = end > start ? 1 - Math.pow(1 - t, 3) : t * (2 - t);
+          value = start + (end - start) * e;
+          paint(value);
+          if (t < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      };
+
+      let on = false;
+      const set = (next: boolean) => {
+        if (next === on) return;
+        on = next;
+        el.classList.toggle("is-on", on);
+        go(on ? to : rest);
+      };
+      tile.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") set(true); });
+      tile.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") set(false); });
+      tile.addEventListener("click", (e) => {
+        if ((e as PointerEvent).pointerType === "mouse") return;
+        set(!on);
+      });
+    });
+  }
+  initMoneyTiles();
+  document.addEventListener("astro:page-load", initMoneyTiles);
+</script>
+
+<style>
+  .bf {
+    --bf-paper: #efeee6;
+    --bf-card: #fffefa;
+    --bf-line: #e5e3da;
+    --bf-ink: #222521;
+    --bf-muted: #75776f;
+    --bf-track: #eeeae1;
+    --bf-sage: #8fa188;
+    --bf-sage-ink: #30633d;
+    --bf-orange: #ed7548;
+    --bf-chip: #eeede7;
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    background: var(--bf-paper);
+    color: var(--bf-ink);
+    font-family: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :global(:root[data-theme="dark"]) .bf {
+    --bf-paper: #25241f;
+    --bf-card: #2f2e28;
+    --bf-line: #3d3b34;
+    --bf-ink: #ecebe6;
+    --bf-muted: #a3a29a;
+    --bf-track: #3a3832;
+    --bf-sage: #9fb398;
+    --bf-sage-ink: #b4c9ac;
+    --bf-chip: #3a3832;
+  }
+  /* The caption is LabTile's; on the dark table it needs light ink. */
+  :global(:root[data-theme="dark"] .lab-tile:has(.bf) .lab-tile-cap) {
+    color: #f4f3ee;
+  }
+
+  /* The app's featured-metric glow, warming the corner as the goal fills. */
+  .bf-beam {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 108% 112%, var(--bf-orange) 0, transparent 62%);
+    opacity: 0.32;
+    transition: opacity 900ms ease;
+    pointer-events: none;
+  }
+  .bf.is-on .bf-beam { opacity: 0.62; }
+  :global(:root[data-theme="dark"]) .bf-beam { opacity: 0.22; }
+  :global(:root[data-theme="dark"]) .bf.is-on .bf-beam { opacity: 0.42; }
+
+  .bf-area {
+    position: absolute;
+    inset: 0 0 clamp(34px, 20cqh, 52px);
+    display: grid;
+    place-items: center;
+  }
+  .bf-card {
+    width: 84cqw;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 5cqw;
+    padding: 6cqmin 6cqw 6cqmin 5.5cqw;
+    background: var(--bf-card);
+    border: 1px solid var(--bf-line);
+    border-radius: clamp(10px, 5cqmin, 16px);
+    box-shadow: 0 1px 0 rgba(34, 37, 33, 0.04), 0 10px 26px -14px rgba(34, 37, 33, 0.28);
+    transform: translateY(0) rotate(-1.2deg);
+    transition: transform 700ms cubic-bezier(0.19, 1, 0.22, 1);
+  }
+  .bf.is-on .bf-card { transform: translateY(-1.5cqh) rotate(0deg); }
+
+  .bf-ring {
+    position: relative;
+    flex: none;
+    width: min(38cqh, 30cqw);
+    aspect-ratio: 1;
+  }
+  .bf-ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    overflow: visible;
+  }
+  .bf-ring circle {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .bf-track { stroke: var(--bf-track); }
+  .bf-fill { stroke: var(--bf-sage); }
+  .bf-pct {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(10px, 6.4cqmin, 17px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+
+  .bf-body {
+    min-width: 0;
+    display: grid;
+    gap: 2.4cqh;
+  }
+  .bf-body p { margin: 0; }
+  .bf-name {
+    font-size: clamp(9px, 4.4cqmin, 13px);
+    color: var(--bf-muted);
+    white-space: nowrap;
+  }
+  .bf-buy {
+    font-size: clamp(11px, 5.4cqmin, 16px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    color: var(--bf-sage-ink);
+  }
+  .bf-buy strong {
+    display: inline-block;
+    min-width: 0.7em;
+    font-size: 1.5em;
+    line-height: 1;
+    font-weight: 650;
+    letter-spacing: -0.06em;
+  }
+  .bf-of { color: var(--bf-muted); font-weight: 500; }
+  .bf-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: clamp(3px, 1.6cqw, 6px);
+  }
+  .bf-item {
+    display: grid;
+    place-items: center;
+    width: clamp(16px, 9cqmin, 26px);
+    aspect-ratio: 1;
+    border-radius: 28%;
+    background: var(--bf-chip);
+    color: var(--bf-muted);
+    transition: background-color 260ms ease, color 260ms ease, transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .bf-item svg {
+    width: 64%;
+    height: 64%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bf-item.is-got {
+    background: var(--bf-sage);
+    color: var(--bf-card);
+  }
+  .bf.is-on .bf-item.is-got { transform: scale(1.08); }
+  .bf-saved {
+    font-size: clamp(8px, 3.9cqmin, 12px);
+    color: var(--bf-muted);
+    white-space: nowrap;
+  }
+  .bf-saved [data-saved] { color: var(--bf-ink); font-weight: 600; }
+
+  /* Narrow cells (phones): drop the extras, keep ring, count and items. */
+  @container (max-width: 240px) {
+    .bf-name, .bf-saved { display: none; }
+    .bf-card { width: 88cqw; gap: 4cqw; padding: 7cqmin 4cqw; }
+    .bf-ring { width: 29cqw; }
+    .bf-buy { font-size: 10px; }
+    .bf-of { display: none; }
+    .bf-items { gap: 2px; }
+    .bf-item { width: 13px; border-radius: 4px; }
+    .bf-body { gap: 5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bf-card, .bf-beam, .bf-item { transition: none; }
+  }
+</style>

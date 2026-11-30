@@ -1,0 +1,78 @@
+---
+// One tile of the Lab's bento (see .lab-grid in pages/index.astro). The
+// grid places it by `area`; `i` staggers its entrance. The tile's own
+// content fills the slot edge to edge; the caption sits on top of it,
+// bottom left. With `href` the whole tile is a link. `summary` feeds the
+// summary cursor (initCaseCursor in index.astro).
+interface Props {
+  area: string;
+  i: number;
+  title: string;
+  kind: string;
+  summary: string;
+  href?: string;
+  /** Tile background behind the content. */
+  bg?: string;
+  /** Caption colour: "dark" text for light tiles, "light" for dark ones. */
+  tone?: "dark" | "light";
+}
+const { area, i, title, kind, summary, href, bg, tone = "dark" } = Astro.props;
+const Tag = href ? "a" : "div";
+const style = `--i:${i};grid-area:${area};${bg ? `--tile-bg:${bg};` : ""}`;
+---
+
+<Tag
+  class:list={["lab-box", "lab-tile", `lab-tile--${tone}`, { "lab-tile--plain": !bg }]}
+  href={href}
+  data-summary={summary}
+  style={style}
+>
+  <div class="lab-tile-stage"><slot /></div>
+  <p class="lab-tile-cap">
+    <span class="lab-tile-title">{title}</span>
+    <span class="lab-tile-kind">{kind}</span>
+  </p>
+</Tag>
+
+<style>
+  .lab-tile {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    background: var(--tile-bg, rgba(216, 224, 228, 0.8));
+  }
+  .lab-tile-stage {
+    position: absolute;
+    inset: 0;
+  }
+  .lab-tile-cap {
+    position: absolute;
+    left: clamp(14px, 1.6vw, 24px);
+    bottom: clamp(12px, 1.4vw, 20px);
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 18px;
+    right: clamp(14px, 1.6vw, 24px);
+    white-space: nowrap;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+  }
+  @media (max-width: 760px) {
+    .lab-tile-kind { display: none; }
+  }
+  .lab-tile-title { font-weight: 600; }
+  .lab-tile-kind { opacity: 0.6; }
+  .lab-tile--dark .lab-tile-cap { color: #1c1c18; }
+  .lab-tile--light .lab-tile-cap { color: #f4f3ee; }
+  /* Tiles on the default background turn dark with the page (index.astro's
+     dark .lab-box), so their caption turns light. */
+  :global(:root[data-theme="dark"]) .lab-tile--plain .lab-tile-cap { color: #f4f3ee; }
+  a.lab-tile:focus-visible {
+    outline: 2px solid var(--ink, #1c1c18);
+    outline-offset: 6px;
+  }
+</style>

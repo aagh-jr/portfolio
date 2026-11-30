@@ -1,0 +1,184 @@
+---
+// Paper Craft Canvas: the paper editor behind the home page's letter
+// (~/Developer/parchment). The tile is a fan deck of its paper swatches,
+// one per stock / color / edge (PaperFan.tsx); point at it to fan it open.
+import LabTile from "./LabTile.astro";
+import PaperFan from "./PaperFan.tsx";
+---
+
+<LabTile
+  area="paper"
+  i={1}
+  title="Paper Craft Canvas"
+  kind="Editor"
+  summary="A browser workbench for designing paper: stocks, colors, die-cut edges, shader textures and borders, with sheets you can drag, fold, punch and tear."
+>
+  <div class="paper-fan">
+    <PaperFan client:visible />
+  </div>
+</LabTile>
+
+<style>
+  .paper-fan {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    --pf-shadow: rgb(52 40 20 / 0.2);
+    --pf-table: radial-gradient(ellipse 70% 60% at 55% 70%, rgb(255 255 255 / 0.35), transparent 70%);
+    background: var(--pf-table);
+  }
+  :global(:root[data-theme="dark"]) .paper-fan {
+    --pf-shadow: rgb(0 0 0 / 0.55);
+    --pf-table: radial-gradient(ellipse 70% 60% at 55% 70%, rgb(255 255 255 / 0.04), transparent 70%);
+  }
+  /* The caption sits on the tile's own background, which goes dark in dark mode */
+  :global(:root[data-theme="dark"] .lab-tile:has(.paper-fan) .lab-tile-cap) {
+    color: #f4f3ee;
+  }
+
+  .paper-fan :global(.pf-stage) {
+    position: absolute;
+    inset: 0;
+    --h: 64cqh;
+    --w: 21cqh;
+    --px: 57%;
+    --py: 80%;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Each swatch turns about the rivet, which sits half a width up from its bottom edge */
+  .paper-fan :global(.pf-card) {
+    position: absolute;
+    left: calc(var(--px) - var(--w) / 2);
+    top: calc(var(--py) - var(--h) + var(--w) / 2);
+    width: var(--w);
+    height: var(--h);
+    transform-origin: 50% calc(100% - var(--w) / 2);
+    transform: rotate(var(--rot)) translateY(0);
+    transition: transform 650ms var(--ease-expo, cubic-bezier(0.16, 1, 0.3, 1));
+    --lift: 0px;
+  }
+  .paper-fan :global(.pf-card.is-active) {
+    transform: rotate(var(--rot)) translateY(calc(var(--h) * -0.1));
+    --lift: 1;
+  }
+
+  /* Squarer cells (phones): the fan sits further right, clear of the caption */
+  @container (max-aspect-ratio: 1.2) {
+    .paper-fan :global(.pf-stage) {
+      --px: 58%;
+      --py: 79%;
+      --h: 62cqh;
+      --w: 20cqh;
+    }
+  }
+
+  /* Shadow: blurred on a wrapper so the outline's clip doesn't cut the blur off */
+  .paper-fan :global(.pf-shadow) {
+    position: absolute;
+    inset: 0;
+    filter: blur(calc(var(--w) * 0.04));
+    transform: translate(calc(var(--w) * 0.02), calc(var(--w) * 0.04));
+    transition: transform 650ms var(--ease-expo, ease), filter 650ms ease;
+    pointer-events: none;
+  }
+  .paper-fan :global(.pf-card.is-active .pf-shadow) {
+    filter: blur(calc(var(--w) * 0.1));
+    transform: translate(calc(var(--w) * 0.06), calc(var(--w) * 0.12));
+  }
+  .paper-fan :global(.pf-shade) {
+    position: absolute;
+    inset: 0;
+    background: var(--pf-shadow);
+  }
+
+  /* The paper, as on the letter (.tex in public/paper/paper.css): its body tone with the
+     texture over it, frosting whatever lies underneath */
+  .paper-fan :global(.pf-paper) {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background-color: var(--tone);
+    background-blend-mode: var(--tone-blend, normal);
+    background-size: 160px 160px;
+    -webkit-backdrop-filter: blur(var(--frost, 3px)) contrast(0.82) brightness(1.04) saturate(0.75);
+    backdrop-filter: blur(var(--frost, 3px)) contrast(0.82) brightness(1.04) saturate(0.75);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      inset 1px 0 0 rgb(255 255 255 / 0.35),
+      inset 0 -1px 0 rgb(90 70 40 / 0.14),
+      inset -1px 0 0 rgb(90 70 40 / 0.1);
+  }
+  .paper-fan :global(.pf-sheen) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 25%, rgb(255 255 255 / 0.28) 48%, transparent 72%);
+  }
+  .paper-fan :global(.pf-card.is-matte .pf-sheen) {
+    display: none;
+  }
+  /* Foil: bands of light that slide with the pointer (--glint), as on the letter */
+  .paper-fan :global(.pf-card.is-metal .pf-sheen) {
+    mix-blend-mode: overlay;
+    background: linear-gradient(115deg, rgb(0 0 0 / 0.35) 0%, rgb(255 255 255 / 0.75) 22%,
+      rgb(0 0 0 / 0.2) 40%, rgb(255 255 255 / 0.9) 55%, rgb(0 0 0 / 0.3) 72%,
+      rgb(255 255 255 / 0.5) 88%, rgb(0 0 0 / 0.35) 100%);
+    background-size: 260% 260%;
+    background-position: calc(var(--glint, 0.5) * 100%) 50%;
+    transition: background-position 0.4s ease-out;
+  }
+
+  /* Printed up the left edge, like the spine of a fan deck chip, so it shows even where
+     the next swatch overlaps: stock, then color and edge */
+  .paper-fan :global(.pf-label) {
+    position: absolute;
+    left: calc(var(--w) * 0.1);
+    top: calc(var(--w) * 0.2);
+    display: flex;
+    gap: 0.6em;
+    writing-mode: vertical-rl;
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: clamp(8px, 2.3cqh, 12px);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: #1c1c18;
+    white-space: nowrap;
+  }
+  .paper-fan :global(.pf-label b) {
+    font-weight: 500;
+  }
+  .paper-fan :global(.pf-label span) {
+    opacity: 0.6;
+    font-size: 0.86em;
+  }
+  .paper-fan :global(.pf-card.is-dark .pf-label) {
+    color: #ecebe6;
+  }
+
+  /* The brass rivet holding the deck together */
+  .paper-fan :global(.pf-rivet) {
+    position: absolute;
+    left: var(--px);
+    top: var(--py);
+    z-index: 30;
+    width: calc(var(--w) * 0.2);
+    height: calc(var(--w) * 0.2);
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff6dc, #d6b46c 35%, #8f6a2e 75%, #6b4e20);
+    box-shadow:
+      0 1px 2px rgb(40 30 10 / 0.45),
+      inset 0 -1px 1px rgb(60 40 10 / 0.4);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .paper-fan :global(.pf-card),
+    .paper-fan :global(.pf-shadow),
+    .paper-fan :global(.pf-card.is-metal .pf-sheen) {
+      transition: none;
+    }
+  }
+</style>
