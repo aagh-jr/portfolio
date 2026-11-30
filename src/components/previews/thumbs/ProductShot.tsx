@@ -3,7 +3,7 @@
 // ProductPageBody from ../web/ProductPage, the bento page as heybinu.com draws
 // it today, filled in for a SAMPLE signed-in viewer (see that file's header).
 //
-// 759 × 356, the home card's cover. A plain browser on Binu's accent ground,
+// 759 × 480, the home card's cover. A plain browser on Binu's accent ground,
 // inset 32px top-left and running off the right and the bottom; the page
 // inside at 0.5, so the photo, the name and the whole personal bento
 // (safety and routine conflicts) read at rest, fading out above the stage's
@@ -36,7 +36,7 @@ export function ShotProduct() {
   return (
     <Stage<S>
       width={759}
-      height={356}
+      height={480}
       compact={{ below: 560, width: 358, height: 300 }}
       initial={{ down: false }}
       poster={{ down: false }}

@@ -2,6 +2,11 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import LabBooklets from "../components/book/LabBooklets";
+import MoneyTile from "../components/lab/MoneyTile.astro";
+import PaperTile from "../components/lab/PaperTile.astro";
+import BoardTile from "../components/lab/BoardTile.astro";
+import BubbleTile from "../components/lab/BubbleTile.astro";
+import PlannerTile from "../components/lab/PlannerTile.astro";
 import AboutPiles from "../components/AboutPiles.astro";
 import { ShotProduct } from "../components/previews/thumbs/ProductShot";
 
@@ -36,6 +41,12 @@ const labFeature = all.find((p) => p.data.section === "lab");
     <div class="below">
     <section class="work" id="work" aria-label="Work">
 
+      <!-- A side-scrolling carousel on wider screens: .work-pin holds the
+           scroll runway, .work-sticky pins to the screen, and scrolling down
+           slides the cards left, one slide per case study (initWorkCarousel).
+           Phones and reduced motion get the plain vertical list. -->
+      <div class="work-pin" style={`--n:${projects.length};`}>
+      <div class="work-sticky">
       <div class="work-list">
         {
           projects.map((p) => {
@@ -43,6 +54,7 @@ const labFeature = all.find((p) => p.data.section === "lab");
             const Tag = soon ? "div" : "a";
             const props = soon ? {} : { href: p.data.href };
             return (
+              <div class="slide">
               <Tag
                 class:list={["project", soon && "project--soon"]}
                 {...props}
@@ -85,9 +97,12 @@ const labFeature = all.find((p) => p.data.section === "lab");
                   <p class="project-desc">{p.data.tagline}</p>
                 </div>
               </Tag>
+              </div>
             );
           })
         }
+      </div>
+      </div>
       </div>
       <!-- The pointer over a case study's cover: a square holding its summary
            (see .case-cursor and initCaseCursor below). -->
@@ -95,38 +110,29 @@ const labFeature = all.find((p) => p.data.section === "lab");
     </section>
 
     <section class="stack" id="lab" aria-label="Lab">
-      <!-- Boxes for the smaller, non-case-study work. Each carries its Figma
-           frame twice, in px of the 1400-wide layout: where it lands
-           (--x/--y/--w/--h, "Lab fully opened") and where it starts
-           (--x0/--y0/--w0/--h0, "Lab"). See .lab-grid and initLab below.
-           The wide first one links to the NPS gallery (labFeature); the rest
-           are still empty. -->
-      <div class="lab-grid">
-        {
-          [
-            [0, 0, 1400, 411, 0, 0, 352, 411],
-            [0, 431, 352, 427, -20, 626, 352, 427],
-            [370, 432, 300, 214, 370, 432, 300, 214],
-            [690, 431, 710, 411, 1176, 646, 224, 196],
-            [375, 678, 295, 288, 380, 936, 295, 288],
-            [715, 866, 352, 427, 752, 1224, 352, 427],
-          ].map(([x, y, w, h, x0, y0, w0, h0], i) => {
-            const style = `--i:${i};--x:${x};--y:${y};--w:${w};--h:${h};--x0:${x0};--y0:${y0};--w0:${w0};--h0:${h0};`;
-            const f = i === 0 && labFeature?.data;
-            return f ? (
-              <a
-                class="lab-box lab-box--feature"
-                href={f.href}
-                data-summary={f.tagline}
-                style={style}
-              >
-                <LabBooklets client:only="react" />
-              </a>
-            ) : (
-              <div class="lab-box" style={style} aria-hidden="true" />
-            );
-          })
-        }
+      <!-- The Lab: smaller, non-case-study work in a bento grid (4 columns
+           by 6 rows on desktop, 2 columns on phones). Each tile is its own
+           component in src/components/lab/; the grid only places them (see
+           .lab-grid's grid-template-areas). Anything with a data-summary gets
+           the summary cursor (initCaseCursor). -->
+      <div class="lab-wrap">
+        <div class="lab-grid">
+          {labFeature?.data && (
+            <a
+              class="lab-box lab-box--feature"
+              href={labFeature.data.href}
+              data-summary={labFeature.data.tagline}
+              style="--i:0;grid-area:nps;"
+            >
+              <LabBooklets client:only="react" />
+            </a>
+          )}
+          <MoneyTile />
+          <PaperTile />
+          <BoardTile />
+          <BubbleTile />
+          <PlannerTile />
+        </div>
       </div>
     </section>
 
@@ -137,8 +143,17 @@ const labFeature = all.find((p) => p.data.section === "lab");
     </section>
 
     <section class="stack" id="resume" aria-label="Resume">
-      <!-- Placeholder: a blank page until the resume is ready -->
-      <div class="resume-doc" role="img" aria-label="Resume coming soon"></div>
+      <!-- The resume as a sheet of paper; it opens the PDF (public/resume.pdf,
+           the public copy: no phone number). -->
+      <a class="resume-doc" href="/resume.pdf" target="_blank" rel="noopener">
+        <img
+          src="/resume/resume.webp"
+          width="1700"
+          height="2200"
+          loading="lazy"
+          alt="Resume of Abel Angel Gonzalez Hernandez: Cognitive Science at UC San Diego; SkinSavior co-founder; Apple user studies coordinator; National Park Service science educator. Opens the PDF."
+        />
+      </a>
     </section>
     </div>
   </main>
@@ -415,6 +430,16 @@ const labFeature = all.find((p) => p.data.section === "lab");
      paper measures #slot in it to place the sheet; what you see (the paper's
      layers and "See my work") is shifted up with the scroll instead (see
      scrollPaper below). The .hero section holds its place in the scroll. */
+  /* The letter fades out as it scrolls away (--hero-fade, set by
+     scrollPaper); no easing on the sheet's own fade-in while it does */
+  :global(body .hero-page),
+  :global(body #stage.ready),
+  :global(body #chads) {
+    opacity: var(--hero-fade, 1);
+  }
+  :global(body.hero-fading #stage.ready) {
+    transition: none;
+  }
   .hero {
     height: 100vh;
     height: 100svh;
@@ -494,41 +519,60 @@ const labFeature = all.find((p) => p.data.section === "lab");
     line-height: 30px;
     color: var(--muted);
   }
-  /* The Lab's boxes, placed as in Figma, scaled to the grid's width: x and
-     width are parts of 1400, y and height parts of 1293 (the layout's
-     height). Before it's seen, initLab arms the grid: the boxes sit
-     scattered and hidden. Once it scrolls in, they fade in and slide and
-     grow into place, all within 600ms. */
-  .lab-grid {
-    position: relative;
+  /* The Lab's bento. .lab-wrap is a size container so row heights can be
+     a fixed fraction of the grid's width (cqw): tiles keep their shapes at
+     any size. Before it's seen, initLab arms the grid: tiles sit lower,
+     smaller and hidden; once it scrolls in they rise into place one after
+     another (--i staggers them). */
+  .lab-wrap {
     width: var(--grid);
     margin: 0 auto;
-    aspect-ratio: 1400 / 1293;
+    container-type: inline-size;
   }
-  .lab-box {
-    --move: 600ms var(--ease-expo);
-    position: absolute;
-    left: calc(var(--x) / 1400 * 100%);
-    top: calc(var(--y) / 1293 * 100%);
-    width: calc(var(--w) / 1400 * 100%);
-    height: calc(var(--h) / 1293 * 100%);
+  .lab-grid {
+    --gap: clamp(12px, 1.4vw, 20px);
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: calc((100cqw - 3 * var(--gap)) / 4 * 0.78);
+    grid-template-areas:
+      "nps     nps     nps     nps"
+      "nps     nps     nps     nps"
+      "paper   paper   board   bubble"
+      "paper   paper   board   money"
+      "planner planner planner planner"
+      "planner planner planner planner";
+  }
+  @media (max-width: 760px) {
+    .lab-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: calc((100cqw - var(--gap)) / 2 * 0.9);
+      grid-template-areas:
+        "nps     nps"
+        "paper   paper"
+        "paper   paper"
+        "board   bubble"
+        "board   money"
+        "planner planner"
+        "planner planner";
+    }
+  }
+  .lab-grid :global(.lab-box) {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
     box-sizing: border-box;
-    border-radius: clamp(20px, 3.4vw, 48px);
+    border-radius: clamp(20px, 2.6vw, 40px);
     border: 1px solid #c4cdd2;
     background: rgba(216, 224, 228, 0.8);
+    overflow: hidden;
     transition:
-      opacity 120ms ease,
-      left var(--move),
-      top var(--move),
-      width var(--move),
-      height var(--move);
+      opacity 400ms ease calc(var(--i, 0) * 60ms),
+      transform 700ms var(--ease-expo) calc(var(--i, 0) * 60ms);
   }
-  .lab-grid.is-armed:not(.is-open) .lab-box {
+  .lab-grid.is-armed:not(.is-open) :global(.lab-box) {
     opacity: 0;
-    left: calc(var(--x0) / 1400 * 100%);
-    top: calc(var(--y0) / 1293 * 100%);
-    width: calc(var(--w0) / 1400 * 100%);
-    height: calc(var(--h0) / 1293 * 100%);
+    transform: translateY(40px) scale(0.96);
     transition: none;
   }
   /* A box with work in it: its three booklets side by side, one at each
@@ -559,12 +603,12 @@ const labFeature = all.find((p) => p.data.section === "lab");
     outline: 2px solid var(--ink);
     outline-offset: 6px;
   }
-  :global(:root[data-theme="dark"]) .lab-box {
+  :global(:root[data-theme="dark"]) .lab-grid :global(.lab-box) {
     border-color: #36352f;
     background: #25241f;
   }
   @media (prefers-reduced-motion: reduce) {
-    .lab-box { transition: none; }
+    .lab-grid :global(.lab-box) { transition: none; }
   }
 
   .resume-doc {
@@ -576,6 +620,24 @@ const labFeature = all.find((p) => p.data.section === "lab");
     box-shadow:
       0 0 0 1px #e3e2db,
       0 24px 48px -28px rgba(28, 28, 24, 0.35);
+    display: block;
+    overflow: hidden;
+    transition: transform 300ms var(--ease-expo), box-shadow 300ms ease;
+  }
+  .resume-doc img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .resume-doc:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 0 0 1px #e3e2db,
+      0 32px 56px -28px rgba(28, 28, 24, 0.4);
+  }
+  .resume-doc:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 6px;
   }
 
   /* The case studies, one per row. */
@@ -596,7 +658,7 @@ const labFeature = all.find((p) => p.data.section === "lab");
 
   /* Grey cover with the project "screen" centred in it. */
   .cover {
-    aspect-ratio: 759 / 356; /* 28% shorter than the 759 × 494 design */
+    aspect-ratio: 759 / 480; /* shorter than the 759 × 494 design */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -606,7 +668,7 @@ const labFeature = all.find((p) => p.data.section === "lab");
     background: rgba(229, 235, 238, 0.75);
   }
   /* A live stageshow cover (coverComponent): the stage fills the card and
-     sets its own height, so the phone layout isn't clipped to 759/356. */
+     sets its own height, so the phone layout isn't clipped to 759/480. */
   .cover--stage {
     display: block;
     position: relative;
@@ -747,6 +809,49 @@ const labFeature = all.find((p) => p.data.section === "lab");
     color: var(--muted);
   }
 
+  /* ── Work carousel (wider screens, motion allowed) ──
+     The runway is one screen per card plus a little extra per move, so each
+     card rests a moment before the next one slides in. --shift (set by
+     initWorkCarousel) is how many slides the row has moved left. */
+  @media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+    /* The pinned card already sits mid-screen, so little padding above */
+    .work { padding-top: 40px; padding-bottom: 80px; }
+    .work-pin {
+      /* Card width, capped so the card and its line of details fit the
+         screen's height too; the next card waits one --gap to the right */
+      --card: min(760px, 58vw, calc((100vh - 220px) * 759 / 480));
+      --gap: 180px;
+      /* Each move: one card + gap of scroll (the cards move pixel for
+         pixel with the page), plus --dwell where the card holds still */
+      --dwell: 30vh;
+      height: calc(100vh + (var(--n) - 1) * (var(--card) + var(--gap) + var(--dwell)));
+    }
+    .work-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+    .work-list {
+      width: 100%;
+      display: flex;
+      gap: var(--gap);
+      padding-inline: calc((100% - var(--card)) / 2);
+      /* a little above the middle of the screen */
+      transform: translate3d(calc(var(--shift, 0) * -1 * (var(--card) + var(--gap))), -4vh, 0);
+      will-change: transform;
+    }
+    /* Cards off to the side are faded; the one in the middle is solid
+       (--seen, 0..1, set per slide by initWorkCarousel) */
+    .slide {
+      flex: 0 0 var(--card);
+      opacity: calc(0.35 + 0.65 * var(--seen, 1));
+    }
+    .slide .project { width: 100%; }
+  }
+
   @media (max-width: 640px) {
     #home { --gutter: 24px; }
     .see-more { margin-bottom: 56px; }
@@ -772,6 +877,14 @@ const labFeature = all.find((p) => p.data.section === "lab");
       `.work-list a.project[href="${target}"], .lab-grid a[href="${target}"]`,
     );
     if (!card) return;
+    const c = workCarousel();
+    const idx = c ? [...c.list.children].findIndex((s) => s.contains(card)) : -1;
+    if (c && idx >= 0) {
+      // In the carousel: the point in the pin's runway where this card rests
+      const pinTop = c.pin.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: pinTop + (idx / (c.n - 1)) * c.run, behavior: "auto" });
+      return;
+    }
     const top = card.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
     // Jump (not smooth) so it feels like you never left that spot.
     window.scrollTo({ top, behavior: "auto" });
@@ -808,6 +921,7 @@ const labFeature = all.find((p) => p.data.section === "lab");
   // screen coordinates as if it never moved, so once the page has scrolled,
   // presses outside the page content and header are kept from reaching it.
   const SCROLLED = 8; // px down before "See my work" fades out
+  const HERO_FADE = 0.6;
   function scrollPaper() {
     const home = document.getElementById("home")!;
     const layers = [".hero-page", "#blocks", "#stage", "#chads"]
@@ -820,6 +934,11 @@ const labFeature = all.find((p) => p.data.section === "lab");
       const off = Math.min(Math.max(0, y), window.innerHeight * 1.5);
       layers.forEach((el) => (el.style.transform = off ? `translateY(${-off}px)` : ""));
       home.classList.toggle("is-scrolled", y > SCROLLED);
+      // The letter fades out as it scrolls away, gone by HERO_FADE of a
+      // screen, before the first case study settles in the middle
+      const fade = Math.max(0, 1 - y / (window.innerHeight * HERO_FADE));
+      document.body.style.setProperty("--hero-fade", String(fade));
+      document.body.classList.toggle("hero-fading", y > 0);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -896,6 +1015,97 @@ const labFeature = all.find((p) => p.data.section === "lab");
     });
   }
 
+  // ── Work carousel ──
+  // While .work-pin scrolls past, the cards slide left (--shift = slides
+  // moved). The runway per move is one step (card + gap) of scroll, where
+  // the cards move pixel for pixel with the page, plus a dwell, split half
+  // before and half after, where the card holds still. Off (plain list) on
+  // phones and with reduced motion, matching the CSS.
+  const CAROUSEL = "(min-width: 641px) and (prefers-reduced-motion: no-preference)";
+  function workCarousel() {
+    const pin = document.querySelector<HTMLElement>(".work-pin");
+    const list = pin?.querySelector<HTMLElement>(".work-list");
+    const n = list?.children.length ?? 0;
+    if (!pin || !list || n < 2 || !window.matchMedia(CAROUSEL).matches) return null;
+    const kids = list.children as HTMLCollectionOf<HTMLElement>;
+    const step = kids[1].offsetLeft - kids[0].offsetLeft; // card + gap, px
+    const run = pin.offsetHeight - window.innerHeight;
+    const per = run / (n - 1); // runway per move
+    const half = Math.max(0, per - step) / 2; // half the dwell
+    // runway y (0..run) -> slides moved
+    const shiftAt = (y: number) => {
+      const i = Math.min(Math.floor(y / per), n - 2);
+      return i + Math.min(1, Math.max(0, (y - i * per - half) / step));
+    };
+    // slides moved -> runway y; at a whole slide, the end of the dwell the
+    // direction of travel reaches first
+    const yAt = (shift: number, forward: boolean) => {
+      let i = Math.min(Math.floor(shift), n - 2);
+      let u = shift - i;
+      if (u === 0 && forward && i > 0) { i -= 1; u = 1; }
+      return i * per + half + u * step;
+    };
+    return { pin, list, n, run, step, shiftAt, yAt };
+  }
+  function initWorkCarousel() {
+    const update = () => {
+      const c = workCarousel();
+      const list = document.querySelector<HTMLElement>(".work-list");
+      if (!c) {
+        list?.style.removeProperty("--shift");
+        list?.querySelectorAll<HTMLElement>(".slide").forEach((el) => el.style.removeProperty("--seen"));
+        return;
+      }
+      const y = Math.min(c.run, Math.max(0, -c.pin.getBoundingClientRect().top));
+      const shift = c.shiftAt(y);
+      c.list.style.setProperty("--shift", String(shift));
+      // 1 for the card in the middle, falling to 0 a slide away
+      Array.from(c.list.children as HTMLCollectionOf<HTMLElement>).forEach((el, k) =>
+        el.style.setProperty("--seen", String(Math.max(0, 1 - Math.abs(shift - k)))),
+      );
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+
+    // Sideways scrolling (a trackpad swipe, shift + wheel): the cards follow
+    // the fingers pixel for pixel, the same rate a vertical scroll moves them,
+    // but a swipe skips the dwell (a sideways swipe has nothing else to show
+    // there). Right is down, left is up; past either end the rest scrolls
+    // the page. Handled here, not by the browser, so a swipe left doesn't
+    // turn into "back". Listened for on the window, not the carousel (the
+    // case cursor over a cover sits outside it), while any of the carousel
+    // is on screen.
+    window.addEventListener(
+      "wheel",
+      (e) => {
+        const c = workCarousel();
+        if (!c || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        const r = c.pin.getBoundingClientRect();
+        if (r.bottom <= 0 || r.top >= window.innerHeight) return;
+        e.preventDefault();
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+        const dx = e.deltaX * unit;
+        const pinTop = r.top + window.scrollY;
+        const y = -r.top;
+        // Outside the pinned stretch: plain page scroll
+        if (y < 0 || y > c.run || (y === 0 && dx < 0) || (y === c.run && dx > 0)) {
+          window.scrollBy({ top: dx, behavior: "instant" });
+          return;
+        }
+        const target = c.shiftAt(y) + dx / c.step;
+        let to: number;
+        if (target >= c.n - 1) to = c.run + (target - (c.n - 1)) * c.step;
+        else if (target <= 0) to = target * c.step;
+        else to = c.yAt(target, dx > 0);
+        // instant: html's scroll-behavior is smooth, and each tick would
+        // restart that animation, leaving the cards trailing the fingers
+        window.scrollTo({ top: pinTop + to, behavior: "instant" });
+      },
+      { passive: false },
+    );
+  }
+
   function initHome() {
     const home = document.getElementById("home");
     if (!home || home.dataset.placed) return;
@@ -905,6 +1115,7 @@ const labFeature = all.find((p) => p.data.section === "lab");
     placeScroll();
     initLab();
     initCaseCursor();
+    initWorkCarousel();
   }
 
   initHome();

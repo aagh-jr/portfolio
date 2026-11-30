@@ -9,8 +9,9 @@
   position: absolute;
   left: 32px;
   top: 32px;
+  z-index: 1;
   width: 695px; /* centered: 32px either side; the 1440 page fits at 695/1440 */
-  height: 420px;
+  height: 560px;
   background: #fff;
 }
 .bs-prod .bs-prod-view {
@@ -19,7 +20,7 @@
   overflow: hidden;
   /* Fade crop: the page fades out just above the stage's foot, so the next
      bento card never shows as a sliver of cut words */
-  mask-image: linear-gradient(#000 264px, transparent 277px);
+  mask-image: linear-gradient(#000 388px, transparent 401px);
 }
 /* The page at 1440, scaled into the window */
 .bs-prod .bs-prod-page {
@@ -57,12 +58,12 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 120px;
-  z-index: 4;
+  height: 180px;
+  z-index: 0;
   pointer-events: none;
   background: linear-gradient(rgba(255, 231, 228, 0), #ffe7e4 85%);
   opacity: 0;
   transition: opacity 900ms cubic-bezier(0.45, 0, 0.2, 1);
 }
 .bs-prod .bs-prod-fade[data-down] { opacity: 1; }
-.bs-prod .ss-stage[data-layout='compact'] .bs-prod-fade { height: 90px; }
+.bs-prod .ss-stage[data-layout='compact'] .bs-prod-fade { height: 130px; }
