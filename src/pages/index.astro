@@ -611,8 +611,19 @@ const labFeature = all.find((p) => p.data.section === "lab");
     display: block;
     position: relative;
     aspect-ratio: auto;
+    /* The frame is drawn on the stage itself, not this box: on a wide screen
+       the stage stops at 2x its design size and centres, and a grey box
+       around it would show as bands either side. */
+    border: none;
+    background: none;
+    overflow: visible;
   }
   .cover--stage :global(.ss-fit) { width: 100%; }
+  .cover--stage :global(.ss-stage) {
+    border-radius: 9.6px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px #ccd4d8;
+  }
   .screen {
     position: relative;
     width: 60.1%;

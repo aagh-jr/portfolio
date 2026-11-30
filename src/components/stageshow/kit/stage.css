@@ -3,6 +3,13 @@
    than one part shares, and the guards against host CSS. Imported by
    stage.tsx; every other component imports its own file. */
 
+/* Tailwind v4's preflight (`* { padding: 0 }`) lives in layer `base`. When
+   this file loads before the host's Tailwind, `stageshow` would be declared
+   first and rank below `base`, and the reset would strip the kit's padding
+   (lights flush against the window edge). Declaring the order here keeps
+   `stageshow` above Tailwind's theme and base whichever file loads first. */
+@layer theme, base, stageshow;
+
 @layer stageshow {
   /* Stageshow kit. Tokens, the stage, the cursor, window chrome and faux atoms.
      Copy this file with the rest of kit/ and import it once. */
