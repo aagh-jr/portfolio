@@ -45,6 +45,7 @@ export function ShotProduct() {
       className="binu bwp-product bs-prod"
     >
       {(s, _rect, layout) => (
+        <>
         <Window url={layout === 'compact' ? 'heybinu.com' : URL} urlShape="pill" className="bs-prod-win">
           <div className="bs-prod-view">
             <div className="bs-prod-page" data-down={s.down || undefined}>
@@ -52,6 +53,9 @@ export function ShotProduct() {
             </div>
           </div>
         </Window>
+        {/* Binu's rose ground rises at the foot as the page starts to scroll */}
+        <div className="bs-prod-fade" data-down={s.down || undefined} aria-hidden />
+        </>
       )}
     </Stage>
   )

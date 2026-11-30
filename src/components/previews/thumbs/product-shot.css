@@ -9,7 +9,7 @@
   position: absolute;
   left: 32px;
   top: 32px;
-  width: 800px; /* the 1440 page at 0.5 is 720; the window runs on off the right */
+  width: 695px; /* centered: 32px either side; the 1440 page fits at 695/1440 */
   height: 420px;
   background: #fff;
 }
@@ -27,7 +27,7 @@
   left: 0;
   top: 0;
   width: 1440px;
-  transform: scale(0.5);
+  transform: scale(calc(695 / 1440));
   transform-origin: 0 0;
 }
 /* Hover: main scrolls up under the sticky nav to the evidence table */
@@ -49,3 +49,20 @@
   & .bs-prod-page .pp-left { display: none; }
   & .bs-prod-page .pp-identity { padding-top: 0; }
 }
+
+/* Binu's rose (--rose-bg #FFE7E4) fades up from the stage's foot once the
+   page begins to scroll, and away again at rest */
+.bs-prod .bs-prod-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(rgba(255, 231, 228, 0), #ffe7e4 85%);
+  opacity: 0;
+  transition: opacity 900ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.bs-prod .bs-prod-fade[data-down] { opacity: 1; }
+.bs-prod .ss-stage[data-layout='compact'] .bs-prod-fade { height: 90px; }
