@@ -95,7 +95,7 @@
   & .hs-avatar { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 999px; }
 
   /* app/home/page.tsx: max-w 1180, px-14, pt-200 (md); the hero pt-10 pb-14 */
-  & .hs-main { max-width: 1180px; margin: 0 auto; padding: 280px 56px 40px; }
+  & .hs-main { max-width: 1180px; margin: 0 auto; padding: 160px 56px 40px; }
   & .hs-hero { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 40px 0 56px; text-align: center; }
   & .hs-welcome { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   & .hs-h1 {
@@ -242,33 +242,30 @@
   }
 
   /* ---- HomeRoutineSummary ---- */
-  & .hs-routine { max-width: 880px; margin: 0 auto; }
-  & .hs-routine-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 16px; }
-  & .hs-routine-title { font-family: var(--hs-serif); font-size: 28px; line-height: 1.5; font-weight: 500; color: var(--hs-ink); }
-  & .hs-routine-name { margin-left: 12px; vertical-align: middle; font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-weight: 400; color: var(--hs-muted); }
-  & .hs-routine-links { display: flex; gap: 16px; font-size: 14px; line-height: 20px; font-weight: 600; }
-  & .hs-link { color: var(--hs-link); }
-  & .hs-muted-link { color: var(--hs-muted); }
-  & .hs-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-  & .hs-col { padding: 16px; border: 1px solid var(--hs-line); border-radius: 20px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1); }
-  & .hs-col-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; padding: 0 4px; }
-  & .hs-col-title { font-size: 15px; line-height: 1.5; font-weight: 600; }
-  & .hs-col-count { font-size: 13px; color: var(--hs-muted); }
-  & .hs-step { display: flex; align-items: center; gap: 12px; padding: 8px 4px; }
-  & .hs-step-n { flex: none; width: 16px; font-size: 13px; color: var(--hs-muted); font-variant-numeric: tabular-nums; }
-  & .hs-step-thumb { flex: none; width: 48px; height: 48px; overflow: hidden; box-sizing: border-box; border: 1px solid var(--hs-line); border-radius: 10px; background: #fff; }
-  & .hs-step-thumb img { display: block; width: 100%; height: 100%; padding: 2px; box-sizing: border-box; object-fit: contain; }
-  & .hs-step-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-  & .hs-step-cat { font-size: 11px; line-height: 1.5; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hs-muted); }
-  & .hs-step-name { overflow: hidden; font-size: 14px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
-  & .hs-step-brand { color: var(--hs-muted); }
+  /* RecentQueriesView: 626px, left-aligned, muted 14px; the title bold */
+  & .hs-recent { width: 100%; max-width: 626px; text-align: left; font-size: 14px; line-height: 20px; color: var(--hs-muted); }
+  & .hs-recent-title { margin-bottom: 20px; font-weight: 700; }
+  & .hs-recent-q { display: flex; gap: 4px; }
 
-  /* ---- phone: the page below md (px-6, pt-16, text-4xl, columns stacked) ---- */
+  /* RoutineGlanceView: 760 × 169, one half of the routine as 120px tiles */
+  & .hs-glance { position: relative; max-width: 760px; height: 169px; margin: 0 auto; overflow: hidden; border: 1px solid var(--hs-line); border-radius: 16px; background: #fff; }
+  & .hs-glance-head { display: flex; align-items: center; gap: 5px; height: 32px; padding: 6px 16px 6px 6px; box-sizing: border-box; }
+  & .hs-glance-title { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; color: var(--hs-muted); }
+  & .hs-glance-aside { font-size: 14px; line-height: 20px; color: var(--hs-muted); }
+  & .hs-switch { position: relative; flex: none; width: 50px; height: 20px; overflow: hidden; box-sizing: border-box; border: 1px solid var(--hs-line); border-radius: 25px; background: #fff; box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.9), inset -1px -1px 1px rgba(18, 24, 31, 0.04); }
+  & .hs-switch-wash { position: absolute; inset: 0; background: linear-gradient(to left, rgba(8, 18, 154, 0.3), rgba(8, 18, 154, 0.1), transparent); }
+  & .hs-knob { position: absolute; left: 26px; top: 1.3px; width: 20px; height: 15.4px; box-sizing: border-box; border: 1px solid rgba(8, 18, 154, 0.1); border-radius: 25px; background: rgba(8, 18, 154, 0.5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -1px 1px rgba(18, 24, 31, 0.06); }
+  & .hs-tiles { display: flex; gap: 14px; margin-top: 5px; padding-left: 8px; }
+  & .hs-tile { flex: none; width: 120px; height: 120px; overflow: hidden; box-sizing: border-box; border: 1px solid var(--hs-line); border-radius: 25px; background: #fff; }
+  & .hs-tile img { display: block; width: 100%; height: 100%; padding: 10px; box-sizing: border-box; object-fit: contain; }
+  & .hs-glance-fade { position: absolute; right: 0; top: 37px; bottom: 0; width: 108px; background: linear-gradient(to left, #fff, transparent); pointer-events: none; }
+  & .hs-glance-add { position: absolute; right: 16px; bottom: 10px; }
+
+  /* ---- phone: the page below md (px-6, text-4xl; the glance hides its aside below sm) ---- */
   & .hs-page[data-size='phone'] {
     & .hs-main { padding: 144px 24px 40px; }
     & .hs-h1 { font-size: 36px; text-wrap: balance; }
-    & .hs-routine-title { font-size: 24px; }
-    & .hs-cols { grid-template-columns: minmax(0, 1fr); }
+    & .hs-glance-aside { display: none; }
   }
 }
 

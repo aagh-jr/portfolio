@@ -12,4 +12,5 @@ href: /projects/binu
 variant: image
 coverImage: /uploads/binu-cover.jpg
 coverFit: cover
+coverComponent: binu-product
 ---

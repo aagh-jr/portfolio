@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import LabBooklets from "../components/book/LabBooklets";
 import AboutPiles from "../components/AboutPiles.astro";
+import { ShotProduct } from "../components/previews/thumbs/ProductShot";
 
 const all = (await getCollection("projects")).sort(
   (a, b) => a.data.order - b.data.order,
@@ -46,6 +47,11 @@ const labFeature = all.find((p) => p.data.section === "lab");
                 class:list={["project", soon && "project--soon"]}
                 {...props}
               >
+                {p.data.coverComponent === "binu-product" ? (
+                <div class="cover cover--stage" data-summary={p.data.tagline} data-ss-fill>
+                  <ShotProduct client:visible />
+                </div>
+                ) : (
                 <div class="cover" data-summary={p.data.tagline}>
                   <div
                     class:list={["screen", p.data.variant === "cover" && "screen--cover"]}
@@ -66,6 +72,7 @@ const labFeature = all.find((p) => p.data.section === "lab");
                     )}
                   </div>
                 </div>
+                )}
 
                 <div class="details">
                   <div class="details-main">
@@ -598,6 +605,14 @@ const labFeature = all.find((p) => p.data.section === "lab");
     border: 1px solid #ccd4d8;
     background: rgba(229, 235, 238, 0.75);
   }
+  /* A live stageshow cover (coverComponent): the stage fills the card and
+     sets its own height, so the phone layout isn't clipped to 759/356. */
+  .cover--stage {
+    display: block;
+    position: relative;
+    aspect-ratio: auto;
+  }
+  .cover--stage :global(.ss-fit) { width: 100%; }
   .screen {
     position: relative;
     width: 60.1%;

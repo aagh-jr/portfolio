@@ -1,7 +1,7 @@
 // PORTFOLIO PREVIEW: Binu signed-in home + search. Animated faux UI for the portfolio case
 // study, rebuilt from apps/web; not app code and never imported by it.
 // Exports: HomeSearchPage (full width, 1440 × 757); HomeSearchTile (480 × 322).
-// Status: DONE, not wired in. Workspace guide: design/portfolio-previews/HANDOFF.md
+// Status: wired into binu.astro. Updated 2026-11-29 to match the current skinsavior source.
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Stage } from '../../stageshow/kit/stage'
@@ -24,9 +24,15 @@ import './home-search-page.css'
 // mode circle, the field, the send button, the All / Skincare / Ingredients /
 // Brands chips) and SearchDropdown.tsx (the live panel: five skeleton rows
 // while loading, then the closest matches and "See all results"),
-// HomeRoutineSummary.tsx (Morning and Night side by side), SiteNavView.tsx
-// (the glass pills; the nav search folds to its icon while the hero search is
+// RecentQueriesView.tsx (the viewer's last searches under the pill),
+// HomeRoutineSummary.tsx + RoutineGlanceView.tsx (one half of the routine as
+// a row of product tiles, AM or PM by the clock, with the sun/moon switch and
+// the + button), SiteNavView.tsx (Discover, Products, Ingredients, Brands in
+// the glass pill; the nav search folds to its icon while the hero search is
 // on screen). Tailwind values are written out in px in home-search-page.css.
+// Updated 2026-11-29 to the skinsavior source of 2026-11-25: the nav lost
+// Search and For you (Discover replaced /for-you), Recent Queries was added
+// and the Morning / Night columns became the routine glance.
 //
 // Story: click into the search, type "niacinamide", the panel drops with
 // skeleton rows and the matches fade in; the panel runs past the fold, so the
@@ -51,6 +57,8 @@ const BHA: Step = { img: cosrxBha, cat: 'Exfoliant · 2× a week', brand: 'COSRX
 const RETINAL: Step = { img: arenciaRetinal, cat: 'Serum', brand: 'Arencia', name: 'Retinal Booster Shot Serum' }
 const MORNING = [CLEANSER, MOIST]
 const NIGHT = [CLEANSER, BHA, RETINAL, MOIST]
+/** Sample history for the illustration (search_history is per viewer). */
+const RECENT = ['retinal', 'sunscreen for oily skin', 'centella']
 
 const NAME = 'Maya'
 const ROUTINE = 'Daily routine'
@@ -124,10 +132,9 @@ function Nav({ size }: { size: Size }) {
         <span className="hs-wordmark">binu</span>
         {size === 'xl' && (
           <span className="hs-links">
-            <span data-on>Search</span>
+            <span>Discover</span>
             <span>Products</span>
             <span>Ingredients</span>
-            <span>For you</span>
             <span>Brands</span>
           </span>
         )}
@@ -223,50 +230,45 @@ function Dropdown({ s }: { s: S }) {
   )
 }
 
-function Column({ title, steps }: { title: string; steps: Step[] }) {
+function Recent() {
   return (
-    <div className="hs-col">
-      <div className="hs-col-head">
-        <span className="hs-col-title">{title}</span>
-        <span className="hs-col-count">
-          {steps.length} {steps.length === 1 ? 'step' : 'steps'}
-        </span>
-      </div>
-      {steps.map((st, i) => (
-        <div key={i} className="hs-step">
-          <span className="hs-step-n">{i + 1}</span>
-          <span className="hs-step-thumb">
-            <img src={src(st.img)} alt="" />
-          </span>
-          <span className="hs-step-text">
-            <span className="hs-step-cat">{st.cat}</span>
-            <span className="hs-step-name">
-              <span className="hs-step-brand">{st.brand} · </span>
-              {st.name}
-            </span>
-          </span>
+    <div className="hs-recent">
+      <div className="hs-recent-title">Recent Queries</div>
+      {RECENT.map((q) => (
+        <div key={q} className="hs-recent-q">
+          <span aria-hidden>→</span>
+          <span>{q}</span>
         </div>
       ))}
     </div>
   )
 }
 
-function Routine() {
+/** RoutineGlanceView, PM half: the switch with the moon knob, the title and
+ *  aside, the night's products as 120px tiles fading out under the + button. */
+function Glance() {
   return (
-    <div className="hs-routine">
-      <div className="hs-routine-head">
-        <div className="hs-routine-title">
-          Your routine<span className="hs-routine-name">{ROUTINE}</span>
-        </div>
-        <div className="hs-routine-links">
-          <span className="hs-link">Edit routine</span>
-          <span className="hs-muted-link">My shelf →</span>
-        </div>
+    <div className="hs-glance">
+      <div className="hs-glance-head">
+        <span className="hs-switch" data-pm>
+          <span className="hs-switch-wash" />
+          <span className="hs-knob" />
+        </span>
+        <span className="hs-glance-title">Tonight’s PM Routine</span>
+        <span className="hs-glance-aside">Sleep well ...zzz</span>
       </div>
-      <div className="hs-cols">
-        <Column title="Morning" steps={MORNING} />
-        <Column title="Night" steps={NIGHT} />
+      <div className="hs-tiles">
+        {NIGHT.map((st, i) => (
+          <span key={i} className="hs-tile">
+            <img src={src(st.img)} alt="" />
+          </span>
+        ))}
       </div>
+      <span className="hs-glance-fade" aria-hidden />
+      <svg className="hs-glance-add" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden>
+        <rect width="40" height="40" rx="20" fill="#898C8F" />
+        <path d="M20 13.3333V26.6667M13.3333 20H26.6667" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
+      </svg>
     </div>
   )
 }
@@ -284,8 +286,9 @@ function HomePage({ s, size }: { s: S; size: Size }) {
               </div>
             </div>
             <SearchPill s={s} />
+            <Recent />
           </div>
-          <Routine />
+          <Glance />
         </div>
       </div>
       <Nav size={size} />
@@ -427,7 +430,7 @@ export function HomeSearchPage() {
       width={1440}
       height={757}
       compactHeight={600}
-      scrollTo={190}
+      scrollTo={110}
       rest={{ wide: { x: 1160, y: 330 }, compact: { x: 290, y: 150 } }}
       scrollspot={{ x: 1180, y: 520 }}
     >

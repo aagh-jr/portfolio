@@ -7,7 +7,8 @@ import Pill from "../../components/case/Pill.astro";
 import PullQuote from "../../components/case/PullQuote.astro";
 import SectionLabel from "../../components/case/SectionLabel.astro";
 import WorkflowCarousel, { type Step } from "../../components/case/WorkflowCarousel.astro";
-import { EvidenceHero } from "../../components/previews/EvidenceHero";
+import { ExplanationTile } from "../../components/previews/PlainExplanation";
+import { ResearchTile } from "../../components/previews/UnderlyingResearch";
 import { ClaimRowsStill } from "../../components/previews/ClaimRowsStill";
 import { QuizPage, QuizNeedsPhone, QuizSectionPhone } from "../../components/previews/web/ChatQuiz";
 import { EmptyPhone } from "../../components/previews/web/EmptyPhone";
@@ -110,8 +111,8 @@ const workflow: Step[] = [
       </dl>
 
       <figure class="cs-hero-figure">
-        <div role="img" aria-label="Evidence by claim: Controls oil has strong evidence, Antioxidant moderate, Supports barrier very limited"><EvidenceHero client:visible /></div>
-        <figcaption class="cs-caption">The per-claim evidence card, rebuilt from the product's own components and sample data.</figcaption>
+        <div role="img" aria-label="Product page for The Ordinary Niacinamide 10% + Zinc 1%: tapping Niacinamide in the ingredient list opens its card with its role, irritant rating, clashes, benefits, a plain-language description, what the research found, and the systematic review behind it"><ProductPage client:visible /></div>
+        <figcaption class="cs-caption">Every ingredient opens to what it does, what the research found, and the paper behind it.</figcaption>
       </figure>
     </section>
 
@@ -297,10 +298,16 @@ const workflow: Step[] = [
             </div>
             <p class="cs-body cs-grow">A grade alone isn't enough. The experience explains what the grade means, shows the reasoning in plain language and gives people a path to the underlying research without overwhelming them.</p>
           </div>
-          <figure class="cs-preview-figure">
-            <div role="img" aria-label="Product page for The Ordinary Niacinamide 10% + Zinc 1%: tapping Niacinamide in the ingredient list opens its card with its role, irritant rating, clashes, benefits, a plain-language description, what the research found, and the systematic review behind it"><ProductPage client:visible /></div>
-            <figcaption>Every ingredient opens to what it does, what the research found, and the paper behind it</figcaption>
-          </figure>
+          <div class="cs-row cs-media">
+            <figure class="cs-preview-figure" style="--basis: 363px">
+              <div class="cs-preview" role="img" aria-label="An Antioxidant claim graded moderate: Why this rating opens to a plain-language explanation and the reasons that raised or held back the grade"><ExplanationTile client:visible /></div>
+              <figcaption>The grade, explained in plain language</figcaption>
+            </figure>
+            <figure class="cs-preview-figure" style="--basis: 363px">
+              <div class="cs-preview" role="img" aria-label="Niacinamide's research: the papers behind its grade load in, each with its title and journal"><ResearchTile client:visible /></div>
+              <figcaption>A path to the papers behind it</figcaption>
+            </figure>
+          </div>
           <figure class="cs-preview-figure">
             <div role="img" aria-label="Routine page: a retinal serum is added to the routine, and the clash check flags one thing worth changing, a BHA liquid with the retinal serum, explains why, says what to do and names the ingredients responsible"><RoutinePage client:visible /></div>
             <figcaption>Toxicity isn’t the only safety question: some ingredients irritate skin when they’re used together. The clash check flags those pairs from a list of documented interactions rather than an AI model, so the same routine always gets the same answer.</figcaption>
@@ -404,12 +411,12 @@ const workflow: Step[] = [
           </div>
         </div>
         <BeforeAfter
-          beforeLabel="Binu version"
-          afterLabel="SkinSavior prototype"
-          before="/previews/binu/product-after.jpg"
-          after="/previews/binu/product-before.jpg"
-          beforeAlt="Current Binu product page for The Ordinary Niacinamide 10% + Zinc 1%: real product photo, type, benefits, irritancy and conflict fields, add-to buttons and a buy link"
-          afterAlt="Earlier SkinSavior product page for the same serum: cream background, placeholder product image, price and a save button"
+          beforeLabel="SkinSavior prototype"
+          afterLabel="Binu version"
+          before="/previews/binu/product-before.jpg"
+          after="/previews/binu/product-after.jpg"
+          beforeAlt="Earlier SkinSavior product page for the same serum: cream background, placeholder product image, price and a save button"
+          afterAlt="Current Binu product page for The Ordinary Niacinamide 10% + Zinc 1%: product photo, a bento of origin, type, irritancy and benefits, personal safety and routine-conflict checks, add-to buttons and a buy link"
         />
       </div>
     </section>

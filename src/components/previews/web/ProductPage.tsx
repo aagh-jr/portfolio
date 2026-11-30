@@ -1,7 +1,8 @@
 // PORTFOLIO PREVIEW: Binu product page. Animated faux UI for the portfolio case
 // study, rebuilt from apps/web; not app code and never imported by it.
-// Exports: ProductPage (full width, 1440 × 757); ProductTile (480 × 322).
-// Status: DONE, not wired in. Workspace guide: design/portfolio-previews/HANDOFF.md
+// Exports: ProductPage (full width, 1440 × 757); ProductTile (480 × 322);
+// ProductPageBody (no stage, for covers); ProductPageStill (1440 × 900 still).
+// Status: wired into binu.astro (hero) and thumbs/BinuShots. Updated 2026-11-29 to the bento page.
 
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Stage } from '../../stageshow/kit/stage'
@@ -11,17 +12,34 @@ import { Scroll } from '../../stageshow/kit/motion/Scroll'
 import { Swap } from '../../stageshow/kit/motion/Swap'
 import type { Act } from '../../stageshow/kit/act'
 import { ArrowRight } from './icons'
-import ordinaryNiac from './img/ordinary-niac.jpg'
+import ordinaryNiac from './img/ordinary-niac-lg.jpg'
+import bojGlow from './img/boj-glow.jpg'
+import anuaNiac from './img/anua-niac.jpg'
 import './binu.css'
 import './product-page.css'
 
 // Binu's product page, rebuilt from skinsavior main
 // (apps/web/src/app/product/[slug]/page.tsx and what it renders:
-// SiteNavView, ProductIdentityView, ProductGallery, ActionTile,
-// BuyProductGrid, EvidenceByClaim, ProductProfileSplit, IngredientCardView),
-// at the app's own Tailwind sizes, tokens from app/globals.css. Content is
-// the live page for The Ordinary Niacinamide 10% + Zinc 1%; the niacinamide
-// card's description and paper come from fixtures/insights.fixtures.ts.
+// SiteNavView, ProductIdentityView with its "Metadata bento grid"
+// (Figma 784:5558), ProductGallery, ActionTile, BuyProductGrid,
+// EvidenceByClaim, ProductProfileSplit, IngredientCardView), at the app's
+// own Tailwind sizes, tokens from app/globals.css (incl. .glass-card).
+//
+// Content is the live page for The Ordinary Niacinamide 10% + Zinc 1%
+// (heybinu.com, 2026-11-29), seen by a SAMPLE signed-in viewer:
+// - Personal safety: the viewer reported pregnant or nursing, so the card
+//   shows ProductIdentityView's PregnancyMarker for a formula with no
+//   retinoids ("No pregnancy flags"), the scorer's real verdict here.
+// - Routine conflict(s): the viewer's routine holds Beauty of Joseon Glow
+//   Serum (AM) and Anua Niacinamide 10 TXA 4 Serum (PM). Both contain
+//   niacinamide, in the "brightening" REDUNDANCY_GROUP (core/scoring/
+//   routine-fit.ts), so the card shows them as duplicates, AM and PM glow.
+// - Irritancy stays "Unrated": the catalogue has no ratings for this formula
+//   and the app never shows a missing rating as Low.
+// - Origin: Canada (The Ordinary / DECIEM); the live catalogue leaves it
+//   blank ("Not listed"). SAMPLE value, a real fact about the brand.
+// The niacinamide ingredient card uses the live /ingredients entry
+// (description, and its 2002 randomized trial, N = 18).
 //
 // The one interaction the page owns: pressing an ingredient in the INCI
 // list swaps the ingredient card beside it.
@@ -30,10 +48,13 @@ import './product-page.css'
 // evidence-by-claim table, then on to the ingredients; the pointer presses
 // "Niacinamide 10.0%" and the card turns from water to the active, its
 // benefits and research filling in. The page scrolls back to the top, where
-// the card returns to the first ingredient out of view.
+// the card returns to the first ingredient out of view. Poster: the top of
+// the page, the personal bento filled in.
 // ProductTile (480 × 322): the ingredient split as it stacks below lg, at
 // real size: the press, the card swapping under the list, a scroll to its
 // benefits, and a press on "Aqua (Water)" that puts it back.
+// ProductPageBody / ProductPageStill: the page without stage or frame, for
+// the home-card cover (thumbs/BinuShots) and the 1440 × 900 before/after still.
 
 type Sel = 'aqua' | 'niac'
 type S = { sel: Sel; hover: string | null; still?: boolean }
@@ -122,15 +143,26 @@ function PoresIcon() {
     </svg>
   )
 }
-function ReviewIcon() {
-  const s = { stroke: 'black', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+/** The randomized-trial mark: a pair of dice (/icons/study/rct-die-left|right.svg). */
+function RctIcon() {
+  const s = { stroke: 'black', strokeWidth: 2.0125, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const
   return (
-    <span className="pp-study">
-      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden>
-        <path {...s} fill="none" d="M32.4 4H5.6C4.71634 4 4 4.71634 4 5.6V40.4C4 41.2837 4.71634 42 5.6 42H32.4C33.2837 42 34 41.2837 34 40.4V5.6C34 4.71634 33.2837 4 32.4 4Z" />
-        <path {...s} fill="none" d="M9.6 10.4H14.4M9.6 15.6H28M9.6 20.8H19.4999M9.6 26L16.4999 26M9.6 31.2H16.9999M9.6 36.4L19.9999 36.5" />
-        <path {...s} fill="none" d="M34 34L42 41" />
-        <path {...s} fill="white" d="M28 36C32.4183 36 36 32.4183 36 28C36 23.5817 32.4183 20 28 20C23.5817 20 20 23.5817 20 28C20 32.4183 23.5817 36 28 36Z" />
+    <span className="pp-study pp-study--rct">
+      <svg width="23" height="26.4" viewBox="0 0 23.0125 26.3803" aria-hidden>
+        <path {...s} d="M1.44375 5.73125L10.3688 1.18125C10.8354 0.947917 11.3312 0.947917 11.8562 1.18125L21.5688 5.90625C22.1521 6.19792 22.1521 6.54792 21.5688 6.95625L11.9438 12.5562C11.3604 12.8479 10.7771 12.8479 10.1938 12.5562L1.44375 7.04375C0.860417 6.63542 0.860417 6.19792 1.44375 5.73125Z" />
+        <path {...s} d="M1.09384 6.60623L10.8938 12.7312V24.6312C10.8938 25.3312 10.573 25.5354 9.93134 25.2437L1.96884 20.7812C1.3855 20.4312 1.09384 19.9354 1.09384 19.2937V6.60623Z" />
+        <path {...s} d="M10.8936 12.7312L22.0061 6.43116V18.8562C22.0061 19.3812 21.7436 19.7895 21.2186 20.0812L11.6811 25.2437C11.1561 25.5353 10.8936 25.3312 10.8936 24.6312V12.7312Z" />
+        {[[11.42, 6.69], [4.46, 12.69], [6.21, 16.19], [7.96, 19.69], [18.46, 14.44], [14.96, 18.81]].map(([cx, cy]) => (
+          <circle key={`${cx}`} cx={cx} cy={cy} r={1.3} fill="black" />
+        ))}
+      </svg>
+      <svg width="22.9" height="27.5" viewBox="0 0 22.8606 27.4619" aria-hidden>
+        <path {...s} d="M1.4669 5.88704L10.5669 1.16204C11.0336 0.928704 11.5586 0.957871 12.1419 1.24954L21.4169 6.67454C22.0002 7.02454 22.0002 7.4037 21.4169 7.81204L11.8794 13.762C11.2961 14.112 10.7127 14.112 10.1294 13.762L1.3794 7.28704C0.854397 6.82037 0.883562 6.35371 1.4669 5.88704Z" />
+        <path {...s} d="M1.20456 6.67455L11.0046 13.9371V25.7496C11.0046 26.3912 10.7129 26.5954 10.1296 26.3621L1.99206 21.8121C1.46706 21.4621 1.20456 20.9954 1.20456 20.4121L1.20456 6.67455Z" />
+        <path {...s} d="M11.0042 13.937L21.8542 7.1995V19.4495C21.8542 20.0328 21.5917 20.4995 21.0667 20.8495L11.8792 26.2745C11.2959 26.5662 11.0042 26.3912 11.0042 25.7495V13.937Z" />
+        {[[7.5, 6.59], [14.94, 6.72], [10.79, 9.41], [11.02, 4.09], [6.1, 18.14], [15.87, 14.96], [14.78, 20.1], [18.93, 17.4]].map(([cx, cy]) => (
+          <circle key={`${cx}`} cx={cx} cy={cy} r={1.2} fill="black" />
+        ))}
       </svg>
     </span>
   )
@@ -150,6 +182,32 @@ function AmazonMark() {
 
 type Variant = 'desktop' | 'phone'
 
+function SparkleIcon() {
+  // /icons/benefit/brightening.svg
+  return (
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden>
+      <path
+        d="M16 4C17.0667 10.9333 21.0667 14.9333 28 16C21.0667 17.0667 17.0667 21.0667 16 28C14.9333 21.0667 10.9333 17.0667 4 16C10.9333 14.9333 14.9333 10.9333 16 4Z"
+        strokeWidth="2.66667"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        stroke="#121A2F"
+      />
+    </svg>
+  )
+}
+function ProfileIcon() {
+  // /icons/profile.svg
+  const s = { stroke: '#121A2F', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
+      <path {...s} d="M10 7.08333C11.8409 7.08333 13.3333 5.7775 13.3333 4.16667C13.3333 2.55584 11.8409 1.25 10 1.25C8.15905 1.25 6.66667 2.55584 6.66667 4.16667C6.66667 5.7775 8.15905 7.08333 10 7.08333Z" />
+      <path {...s} d="M3.33333 17.5C3.33333 15.2899 4.03571 13.1702 5.28595 11.6074C6.5362 10.0446 8.23189 9.16667 10 9.16667C11.7681 9.16667 13.4638 10.0446 14.714 11.6074C15.9643 13.1702 16.6667 15.2899 16.6667 17.5H3.33333Z" />
+    </svg>
+  )
+}
+
+/** SiteNavView, signed in: the glass link pill, search, the account circle. */
 function Nav({ variant }: { variant: Variant }) {
   return (
     <header className="pp-nav">
@@ -157,10 +215,9 @@ function Nav({ variant }: { variant: Variant }) {
         <span className="pp-wordmark">binu</span>
         {variant === 'desktop' && (
           <nav className="pp-links">
-            <span>Search</span>
-            <span>Products</span>
+            <span>Discover</span>
+            <span data-on>Products</span>
             <span>Ingredients</span>
-            <span>For you</span>
             <span>Brands</span>
           </nav>
         )}
@@ -172,15 +229,44 @@ function Nav({ variant }: { variant: Variant }) {
             <span>Search products</span>
           </span>
         )}
-        <span className="pp-login pp-glass">Log in</span>
-        {variant === 'desktop' && (
-          <span className="pp-start">
-            Get started
-            <ArrowRight size={16} strokeWidth={1.4} />
-          </span>
-        )}
+        <span className="pp-account pp-glass" aria-label="Account">
+          <ProfileIcon />
+        </span>
       </div>
     </header>
+  )
+}
+
+/** One bordered cell of the bento grid: an uppercase caption over its value. */
+function Cell({ label, className, body, children }: { label: string; className?: string; body?: string; children: ReactNode }) {
+  return (
+    <div className={`pp-cell ${className ?? ''}`}>
+      <dt>{label}</dt>
+      <dd className={body}>{children}</dd>
+    </div>
+  )
+}
+
+/** BenefitIcon: final art for brightening, the design's letter circle otherwise. */
+function Benefit({ label }: { label: string }) {
+  return (
+    <span className="pp-benefit-cell">
+      {/bright|even|tone|glow|radian/i.test(label) ? <SparkleIcon /> : <span className="pp-letter-dot">{label[0]}</span>}
+      <span>{label}</span>
+    </span>
+  )
+}
+
+/** RoutineProductThumbnail: photo inset 3% over a yellow (AM) or blue (PM) glow. */
+function RoutineThumb({ img, slot, name }: { img: unknown; slot: 'am' | 'pm'; name: string }) {
+  return (
+    <span className="pp-rthumb" data-slot={slot} role="img" aria-label={`Duplicates an active in ${name}`}>
+      <span className="pp-rthumb-glow" />
+      <span className="pp-rthumb-edge" />
+      <span className="pp-rthumb-photo">
+        <img src={src(img)} alt="" />
+      </span>
+    </span>
   )
 }
 
@@ -191,7 +277,10 @@ function Identity() {
       <div className="pp-identity-grid">
         <div className="pp-left">
           <div className="pp-photo">
-            <img src={src(ordinaryNiac)} alt="" />
+            <span className="pp-photo-glass" />
+            <span className="pp-photo-img">
+              <img src={src(ordinaryNiac)} alt="" />
+            </span>
           </div>
           <p className="pp-caption">Add to</p>
           <div className="pp-tiles">
@@ -219,36 +308,43 @@ function Identity() {
             </p>
           </div>
         </div>
-        <div className="pp-right">
-          <div className="pp-brand">The Ordinary</div>
+        <div className="pp-right" data-target="identity">
           <div className="pp-title">Niacinamide 10% + Zinc 1%</div>
-          <dl className="pp-fields">
-            <div>
-              <dt>Type of product</dt>
-              <dd>Serum</dd>
-            </div>
-            <div>
-              <dt>Benefits</dt>
-              <dd className="pp-pills">
-                <span className="pp-pill">Evens tone</span>
-                <span className="pp-pill">Minimizes pores</span>
-              </dd>
-            </div>
-            <div>
-              <dt>Irritancy</dt>
-              <dd>
-                Unrated
-                <span className="pp-sub">0 rated · 11 unrated</span>
-              </dd>
-            </div>
-            <div>
-              <dt>Conflict</dt>
-              <dd>
-                <span className="pp-link">Sign in to check your routine</span>
-              </dd>
-            </div>
+          <div className="pp-brand">The Ordinary</div>
+          <dl className="pp-bento">
+            <Cell label="Origin" className="pp-cell--sm" body="pp-center pp-col">
+              <span className="pp-flag" aria-hidden>
+                🇨🇦
+              </span>
+              <span className="pp-origin">Canada</span>
+            </Cell>
+            <Cell label="Product type" className="pp-cell--sm" body="pp-center">
+              Serum
+            </Cell>
+            <Cell label="Irritancy" className="pp-cell--sm" body="pp-center">
+              <span className="pp-small">Unrated</span>
+            </Cell>
+            <Cell label="Benefits" className="pp-cell--half">
+              <span className="pp-benefit-row">
+                <Benefit label="Evens tone" />
+                <Benefit label="Minimizes pores" />
+              </span>
+            </Cell>
+            <Cell label="Personal safety concerns" className="pp-cell--half" body="pp-safety">
+              <span>No pregnancy flags</span>
+              <span className="pp-note">No retinoids in the formula</span>
+            </Cell>
+            <Cell label="Routine conflict(s)" className="pp-cell--half" body="pp-thumbs">
+              <RoutineThumb img={bojGlow} slot="am" name="Glow Serum: Propolis + Niacinamide" />
+              <RoutineThumb img={anuaNiac} slot="pm" name="Niacinamide 10 TXA 4 Serum" />
+            </Cell>
+            <Cell label="Description" className="pp-cell--full">
+              A universal serum for blemish-prone skin that smooths, brightens, and supports.
+            </Cell>
+            <Cell label="How it delivers" className="pp-cell--full">
+              Headline actives, in label order: Niacinamide.
+            </Cell>
           </dl>
-          <p className="pp-desc">A universal serum for blemish-prone skin that smooths, brightens, and supports.</p>
         </div>
       </div>
     </section>
@@ -394,26 +490,24 @@ function IngredientCard({ sel }: { sel: Sel }) {
         <div className="pp-layer" data-on={n || undefined}>
           <div className="pp-sec">
             <div className="pp-label">Description</div>
-            <div className="pp-desc-body">
-              <p className="pp-body">
-                A form of vitamin B3 that helps the look of uneven tone and dullness, and helps skin hold on to water.
-              </p>
-              <div className="pp-label pp-label--small">From the research</div>
-              <p className="pp-body pp-body--tight">
-                Several randomized trials measured a visible reduction in the look of uneven tone after eight to twelve weeks. Most
-                were small, and some were industry-funded, so the size of the effect is uncertain.
-              </p>
-            </div>
+            <p className="pp-body">
+              Niacinamide is an active ingredient. A 2002 randomized trial measured its impact on the look of uneven skin tone,
+              while other reviews from 2004, 2014, and 2024 examine its use in topical applications. A 2025 consensus study also
+              highlights its frequent recommendation by cosmetic dermatologists.
+            </p>
           </div>
           <div className="pp-sec pp-sec--rule">
             <div className="pp-label pp-label--small">Research</div>
             <article className="pp-paper">
-              <ReviewIcon />
+              <RctIcon />
               <div className="pp-paper-body">
-                <div className="pp-paper-title">Topical niacinamide and the appearance of uneven tone: a systematic review</div>
-                <p className="pp-paper-meta">Journal of Cosmetic Dermatology · 2021 · Systematic review</p>
+                <div className="pp-paper-title">
+                  The effect of niacinamide on reducing cutaneous pigmentation and suppression of melanosome transfer
+                </div>
+                <p className="pp-paper-meta">The British journal of dermatology · 2002 · Randomized trial</p>
                 <div className="pp-paper-chips">
-                  <Chip tone="good">Free full text</Chip>
+                  <Chip tone="neutral">N = 18</Chip>
+                  <Chip tone="good">Positive result</Chip>
                 </div>
               </div>
             </article>
@@ -531,7 +625,7 @@ export function ProductPage() {
         height={757}
         compact={{ below: 600, width: 358, height: 520 }}
         initial={pageInitial}
-        poster={{ sel: 'niac', hover: null, still: true }}
+        poster={{ sel: 'aqua', hover: null, still: true }}
         script={pageScript}
         play="loop"
         cursor={{ at: PAGE_REST, style: narrow ? 'touch' : undefined }}
@@ -635,6 +729,37 @@ export function ProductTile() {
           )
         }}
       </Stage>
+    </div>
+  )
+}
+
+// ── Without stage or frame: covers and the before/after still ─────────────
+
+/**
+ * The page at 1:1, no Scroll, no frame, for a host that crops and moves it
+ * itself (thumbs/BinuShots). Render it inside an element with the
+ * `binu bwp-product` classes and an `ss-stage`, or inside a Stage.
+ */
+export function ProductPageBody({ variant = 'desktop', sel = 'aqua', still }: { variant?: Variant; sel?: Sel; still?: boolean }) {
+  return (
+    <div className="pp-page" data-variant={variant} data-still={still || undefined}>
+      <Nav variant={variant} />
+      <main>
+        <Identity />
+        <Evidence />
+        <Ingredients s={{ sel, hover: null }} />
+      </main>
+    </div>
+  )
+}
+
+/** The top of the page, 1440 × 900, for the case study's before/after slider. */
+export function ProductPageStill() {
+  return (
+    <div className="binu bwp-product bwp-product--still">
+      <div className="ss-stage" style={{ width: 1440, height: 900, overflow: 'hidden', borderRadius: 0, background: '#fff' }}>
+        <ProductPageBody />
+      </div>
     </div>
   )
 }

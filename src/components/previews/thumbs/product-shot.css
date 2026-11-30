@@ -1,0 +1,51 @@
+/* PORTFOLIO PREVIEW: the "Product page" cover (ProductShot.tsx). Not app code. */
+.bs-prod .ss-stage {
+  --bs-ground: #eaf1fe; /* Binu's accent ground, as the other covers */
+  background: var(--bs-ground);
+  border-radius: 0;
+}
+/* The browser: inset 40 left and top, off the right and the bottom */
+.bs-prod .bs-prod-win {
+  position: absolute;
+  left: 32px;
+  top: 32px;
+  width: 800px; /* the 1440 page at 0.5 is 720; the window runs on off the right */
+  height: 420px;
+  background: #fff;
+}
+.bs-prod .bs-prod-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Fade crop: the page fades out just above the stage's foot, so the next
+     bento card never shows as a sliver of cut words */
+  mask-image: linear-gradient(#000 264px, transparent 277px);
+}
+/* The page at 1440, scaled into the window */
+.bs-prod .bs-prod-page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  transform: scale(0.5);
+  transform-origin: 0 0;
+}
+/* Hover: main scrolls up under the sticky nav to the evidence table */
+.bs-prod .bs-prod-page main { transition: transform 2400ms cubic-bezier(0.45, 0, 0.2, 1); will-change: transform; }
+.bs-prod .bs-prod-page[data-down] main { transform: translateY(-760px); }
+/* The page passes under the nav as it scrolls; at this scale the glass alone
+   lets it show through, so the nav sits on the page's own white */
+.bs-prod .bs-prod-page .pp-nav { position: relative; z-index: 3; background: linear-gradient(#fff 82%, rgba(255, 255, 255, 0)); }
+
+/* compact 358 x 300: a redesign, not a squeeze. The phone layout at 380
+   wide, shown at 0.9 so no label lands under about 10px on a phone; it opens
+   on the name, the brand and the bento's first row, then fades. */
+.bs-prod .ss-stage[data-layout='compact'] {
+  & .bs-prod-win { left: 16px; top: 16px; width: 380px; height: 320px; }
+  & .bs-prod-view { mask-image: linear-gradient(#000 196px, transparent 228px); }
+  & .bs-prod-page { width: 380px; top: 14px; transform: scale(0.9); }
+  & .bs-prod-page .pp-nav { display: none; }
+  & .bs-prod-page .pp-crumb { display: none; }
+  & .bs-prod-page .pp-left { display: none; }
+  & .bs-prod-page .pp-identity { padding-top: 0; }
+}

@@ -24,6 +24,7 @@
     "@tailwindcss/vite": "^4.3.1",
     "astro": "^7.0.3",
     "gsap": "^3.15.0",
+    "lucide-react": "^0.468.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "tailwindcss": "^4.3.1",

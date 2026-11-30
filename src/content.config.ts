@@ -36,6 +36,8 @@ const projects = defineCollection({
     coverBg: z.string().optional(),
     coverFg: z.string().optional(),
     coverLabel: z.string().optional(),
+    /** A live stageshow cover rendered in place of coverImage. */
+    coverComponent: z.enum(["binu-product"]).optional(),
   }),
 });
 

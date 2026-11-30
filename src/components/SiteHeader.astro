@@ -305,10 +305,11 @@ const navLinks = [
 
     // The home page's paper runs plain scripts with window-wide listeners and
     // an animation loop, so it can't be swapped in or out by the router: any
-    // navigation to or from home is a full page load instead.
+    // navigation to or from home (or its /envelope variant) is a full page load instead.
     document.addEventListener("astro:before-preparation", (e) => {
       const { from, to } = e as Event & { from: URL; to: URL };
-      if (from.pathname === "/" || to.pathname === "/") e.preventDefault();
+      const paper = (u: URL) => u.pathname === "/" || u.pathname.replace(/\/$/, "") === "/envelope";
+      if (paper(from) || paper(to)) e.preventDefault();
     });
   }
   showTheme();

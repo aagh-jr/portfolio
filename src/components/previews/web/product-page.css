@@ -1,4 +1,4 @@
-/* PORTFOLIO PREVIEW: styles for ProductPage.tsx. Not app code. */
+/* PORTFOLIO PREVIEW: styles for ProductPage.tsx. Not app code. Updated 2026-11-29: the bento page. */
 /* Binu's product page (ProductPage.tsx). Sizes are the app's own Tailwind
    classes from skinsavior main; colors are app/globals.css. */
 
@@ -13,6 +13,10 @@
     --pp-sage: #159a6b;
     --pp-sage-bg: #e7f6ef;
     --pp-serif: 'Newsreader', ui-serif, Georgia, serif;
+    /* .glass-card from app/globals.css (no backdrop blur: nothing behind it but white) */
+    --pp-glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.7) 55%, rgba(250, 250, 250, 0.85));
+    --pp-glass-shadow: inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.95), inset -1px -1px 1px rgba(255, 255, 255, 0.6),
+      inset 0 0 14px rgba(18, 24, 31, 0.055), inset 0 10px 14px -12px rgba(18, 24, 31, 0.06);
     color: var(--pp-ink);
     background: var(--ss-well);
   }
@@ -80,7 +84,19 @@
     color: var(--pp-ink);
   }
   & .pp-links { display: flex; gap: 24px; font-size: 14px; line-height: 20px; color: var(--pp-faint); white-space: nowrap; }
+  & .pp-links span[data-on] { font-weight: 600; color: var(--pp-ink); }
   & .pp-nav-right { display: flex; align-items: center; gap: 12px; }
+  /* Signed in: the 56px glass account circle */
+  & .pp-account {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    box-sizing: border-box;
+    border-radius: 999px;
+  }
+  & .pp-account svg { display: block; }
   & .pp-search {
     display: flex;
     align-items: center;
@@ -129,14 +145,21 @@
     margin-top: 28px;
   }
   & .pp-left { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  & .pp-photo {
-    aspect-ratio: 1;
-    overflow: hidden;
-    border: 2px solid rgba(222, 227, 233, 0.5);
+  /* ProductGallery: a neutral glass tile, the photo inset 2.8% (radius 26) */
+  & .pp-photo { position: relative; aspect-ratio: 1; border-radius: 36px; }
+  & .pp-photo-glass {
+    position: absolute;
+    inset: 0;
     border-radius: 36px;
-    background: #fff;
+    background: linear-gradient(135deg, rgba(18, 24, 31, 0.05), rgba(18, 24, 31, 0.015) 50%, rgba(18, 24, 31, 0.06));
+    box-shadow:
+      0 0 0 1px rgba(18, 24, 31, 0.16),
+      inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.95),
+      inset -1px -1px 1px rgba(255, 255, 255, 0.7),
+      0 1px 3px rgba(18, 24, 31, 0.12);
   }
-  & .pp-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  & .pp-photo-img { position: absolute; inset: 2.8%; overflow: hidden; border-radius: 26px; background: #fff; }
+  & .pp-photo-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
   & .pp-caption { font-size: 12px; line-height: 16px; letter-spacing: 0.3px; text-transform: uppercase; color: var(--pp-faint); }
   & .pp-tiles { display: flex; flex-wrap: wrap; gap: 10px; }
   & .pp-tile {
@@ -152,6 +175,8 @@
     font-size: 13px;
     font-weight: 600;
     color: var(--pp-ink);
+    background: var(--pp-glass-bg);
+    box-shadow: var(--pp-glass-shadow);
   }
   & .pp-tile svg { flex: none; display: block; }
   & .pp-buy { display: flex; flex-direction: column; gap: 8px; }
@@ -169,35 +194,88 @@
   & .pp-fine { font-size: 11px; line-height: 16px; color: var(--pp-faint); }
   & .pp-fine u { text-underline-offset: 2px; }
 
-  & .pp-right { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
-  & .pp-brand { font-size: 11px; line-height: 16px; font-weight: 500; text-transform: uppercase; color: var(--pp-faint); }
+  /* Right column: h1, brand link, then the "Metadata bento grid" (Figma 784:5558) */
+  & .pp-right { display: flex; flex-direction: column; min-width: 0; }
   & .pp-title {
     font-family: var(--pp-serif);
     font-size: 42px;
     line-height: 1.1;
     font-weight: 500;
+    letter-spacing: -0.42px;
     color: var(--pp-ink);
   }
-  & .pp-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 0; align-items: start; }
-  & .pp-fields > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  & .pp-fields dt { font-size: 12px; line-height: 16px; letter-spacing: 0.3px; text-transform: uppercase; color: var(--pp-faint); }
-  & .pp-fields dd { font-size: 16px; line-height: 24px; color: var(--pp-ink); }
-  & .pp-pills { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-  & .pp-pill {
-    display: inline-flex;
-    align-items: center;
-    height: 25px;
-    padding: 0 12px;
+  & .pp-brand { margin-top: 6px; font-size: 16px; line-height: 24px; color: var(--pp-ink); }
+  & .pp-page .pp-bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+  & .pp-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 16px;
+    overflow: hidden;
     box-sizing: border-box;
-    border: 1px solid rgba(147, 186, 189, 0.5);
-    border-radius: 7px;
-    background: var(--pp-secondary);
+    border: 1px solid var(--pp-line);
+    border-radius: 18px;
+    background: var(--pp-glass-bg);
+    box-shadow: var(--pp-glass-shadow);
+  }
+  & .pp-cell--sm { padding: 12px 14px; }
+  & .pp-cell--sm dt { white-space: nowrap; }
+  & .pp-cell--half { grid-column: span 3; }
+  & .pp-cell--full { grid-column: span 6; }
+  & .pp-cell dt { font-size: 12px; line-height: 16px; letter-spacing: 0.3px; text-transform: uppercase; color: var(--pp-faint); }
+  & .pp-cell dd { min-width: 0; font-size: 16px; line-height: 24px; color: var(--pp-ink); }
+  & .pp-cell dd.pp-center { display: flex; flex: 1; align-items: center; justify-content: center; text-align: center; }
+  & .pp-cell dd.pp-col { flex-direction: column; }
+  & .pp-flag { font-size: 28px; line-height: 32px; }
+  & .pp-origin { font-size: 14px; line-height: 20px; text-transform: uppercase; }
+  & .pp-small { font-size: 14px; line-height: 20px; }
+  & .pp-benefit-row { display: flex; flex-wrap: wrap; gap: 16px; }
+  & .pp-benefit-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 72px;
+    text-align: center;
     font-size: 12px;
     line-height: 16px;
   }
-  & .pp-sub { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--pp-faint); }
-  & .pp-link { color: var(--pp-link); text-decoration: underline; text-underline-offset: 2px; }
-  & .pp-desc { font-size: 18px; line-height: 1.6; }
+  & .pp-benefit-cell svg { display: block; flex: none; }
+  & .pp-letter-dot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    background: var(--pp-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    color: #a7caed;
+  }
+  & .pp-cell dd.pp-safety { display: flex; flex-direction: column; }
+  & .pp-note { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--pp-faint); }
+  & .pp-cell dd.pp-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* RoutineProductThumbnail: 100px, a 2px-blurred AM/PM glow under a glass rim */
+  & .pp-rthumb { position: relative; display: block; flex: none; width: 100px; height: 100px; border-radius: 16px; }
+  & .pp-rthumb-glow { position: absolute; inset: 0; border-radius: 16px; filter: blur(2px); }
+  & .pp-rthumb[data-slot='am'] .pp-rthumb-glow { background: #ffea00; }
+  & .pp-rthumb[data-slot='pm'] .pp-rthumb-glow { background: #1425e0; }
+  & .pp-rthumb-edge {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.14));
+    box-shadow:
+      inset 0.75px 0.75px 0.5px rgba(255, 255, 255, 0.9),
+      inset -0.5px -0.5px 0.5px rgba(255, 255, 255, 0.55),
+      0 0 0 0.5px rgba(255, 255, 255, 0.7);
+  }
+  & .pp-rthumb-photo { position: absolute; inset: 3%; overflow: hidden; border-radius: 16px; background: #fff; }
+  & .pp-rthumb-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
   /* ── EvidenceByClaim ───────────────────────────────────────────────── */
   & .pp-evidence { padding-top: 40px; padding-bottom: 40px; }
@@ -359,15 +437,18 @@
   & .pp-paper { display: flex; align-items: flex-start; gap: 16px; padding: 20px; border: 1px solid rgba(0, 0, 0, 0.5); border-radius: 12px; }
   & .pp-study { display: flex; flex: none; align-items: center; justify-content: center; width: 56px; height: 56px; }
   & .pp-study svg { display: block; }
+  & .pp-study--rct { gap: 2px; align-items: flex-end; }
   & .pp-paper-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   & .pp-paper-title { font-size: 16px; line-height: 1.375; font-weight: 700; color: #111; }
   & .pp-paper-meta { font-size: 12px; line-height: 16px; color: var(--pp-faint); }
   & .pp-paper-chips { display: flex; gap: 8px; padding-top: 4px; }
 
-  /* The poster can't scroll: it is the page as it stands at the payoff */
-  & .pp-page[data-still] .pp-identity,
-  & .pp-page[data-still] .pp-evidence { display: none; }
-  & .pp-page[data-still] .pp-ingredients { padding-top: 0; }
+  /* The tile's poster can't scroll: it is the split as it stands at the payoff */
+  & .pp-page--tile[data-still] .pp-ingredients { padding-top: 0; }
+  /* The phone's poster opens on the name and the bento, the gallery above it skipped */
+  & .pp-page[data-variant='phone'][data-still] .pp-left,
+  & .pp-page[data-variant='phone'][data-still] .pp-crumb { display: none; }
+  & .pp-page[data-variant='phone'][data-still] .pp-identity-grid { margin-top: 4px; }
 
   /* ── The split as it stacks below lg (the tile, and the phone) ─────── */
   & .pp-page[data-variant='stack'],
@@ -387,7 +468,12 @@
     & .pp-nav-left { gap: 0; }
     & .pp-identity-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     & .pp-title { font-size: 38px; }
-    & .pp-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+    /* grid-cols-3 below lg: the three small cells, then each wide one across */
+    & .pp-page .pp-bento, &.pp-page .pp-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    & .pp-cell { padding: 12px; }
+    & .pp-cell--full { grid-column: span 3; }
+    & .pp-cell--sm dt { font-size: 11px; letter-spacing: 0.2px; }
+    & .pp-rthumb { width: 84px; height: 84px; }
     & .pp-evidence { padding-top: 40px; padding-bottom: 40px; }
     & .pp-table { margin: 0; border: 0; background: none; border-radius: 0; }
     & .pp-cols { display: flex; flex-direction: column; gap: 16px; }
