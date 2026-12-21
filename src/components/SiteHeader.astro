@@ -337,6 +337,18 @@ const navLinks = [
     height: 28px;
   }
   .nav-bar--plain .pill:focus-visible { outline-offset: -4px; border-radius: 999px; }
+  /* The current tab gets the sliding dotted outline instead of the light */
+  .nav-bar--plain .pill::after { display: none; }
+  /* Drawn by scripts/navDots.ts, so styled globally */
+  .site-nav :global(.nav-dots) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: var(--bar-ink);
+  }
 
   /* ── Side variant (NAV = "side"): a column of circles down the left
      edge, centred on the screen, the light on the outer (left) rim ── */
@@ -520,6 +532,7 @@ const navLinks = [
 
 <script>
   import { scrollToFirstProject } from "../scripts/workScroll";
+  import { mountNavDots, saveNavDots } from "../scripts/navDots";
   // Light / dark: flips <html data-theme> and remembers it. Delegated, so it
   // keeps working after the View Transitions router swaps the header.
   function showTheme() {
@@ -542,6 +555,12 @@ const navLinks = [
     });
     document.addEventListener("astro:page-load", showTheme);
     document.addEventListener("astro:page-load", initHomeHeader);
+    // The dotted outline round the current tab (after initHomeHeader, so it
+    // starts on the tab the scroll spy already lit). It keeps its spot as the
+    // page changes, so the next page's outline slides on from there.
+    document.addEventListener("astro:page-load", mountNavDots);
+    document.addEventListener("astro:before-preparation", saveNavDots);
+    window.addEventListener("pagehide", saveNavDots);
 
     // The home page's paper runs plain scripts with window-wide listeners and
     // an animation loop, so it can't be swapped in or out by the router: any
@@ -562,6 +581,9 @@ const navLinks = [
   const LETTERS_PER_STEP = 2;
   // A section is current once its top passes this far down the viewport.
   const SPY_LINE = 0.4;
+  // After a pill click, the clicked tab stays current until the scrolling
+  // has been still this long, so the outline slides straight to it.
+  const CLICK_HOLD_MS = 200;
 
   // Fisher–Yates shuffle: a fresh letter order on every page load.
   function shuffle<T>(items: T[]): T[] {
@@ -581,6 +603,15 @@ const navLinks = [
     const steps = Math.ceil(letters.length / LETTERS_PER_STEP);
     const pills = Array.from(document.querySelectorAll<HTMLElement>(".site-nav .pill"));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let held: string | undefined;
+    let holdTimer = 0;
+    const hold = (ms: number) => {
+      clearTimeout(holdTimer);
+      holdTimer = window.setTimeout(() => {
+        held = undefined;
+        update();
+      }, ms);
+    };
 
     const update = () => {
       const progress = reduced
@@ -604,6 +635,7 @@ const navLinks = [
         const sec = document.getElementById(p.dataset.section!);
         if (sec && (sec.getBoundingClientRect().top <= line || atBottom)) current = p.dataset.section;
       });
+      if (held) current = held;
       pills.forEach((p) => {
         if (p.dataset.section === current) p.setAttribute("aria-current", "location");
         else p.removeAttribute("aria-current");
@@ -612,6 +644,7 @@ const navLinks = [
 
     update();
     window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("scroll", () => held && hold(CLICK_HOLD_MS), { passive: true });
     window.addEventListener("resize", update);
 
     // Already home: a pill just scrolls to its section, leaving the URL bare
@@ -621,6 +654,10 @@ const navLinks = [
         const sec = document.getElementById(p.dataset.section!);
         if (!sec) return;
         e.preventDefault();
+        held = p.dataset.section;
+        update();
+        // Let go once the scroll it starts has settled (or if it never moves).
+        hold(CLICK_HOLD_MS + 250);
         const behavior = reduced ? "auto" : "smooth";
         if (p.dataset.section === "work") scrollToFirstProject(behavior);
         else sec.scrollIntoView({ behavior });
