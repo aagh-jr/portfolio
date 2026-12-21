@@ -1,0 +1,12 @@
+---
+/**
+ * Dotted cursor trail that rests as a heart. Renders nothing itself: the
+ * script adds one fixed, click-through canvas (see scripts/dotCursor.ts).
+ * Included once in each layout so it runs site-wide.
+ */
+---
+
+<script>
+  import { mountDotCursor } from "../scripts/dotCursor";
+  mountDotCursor();
+</script>
