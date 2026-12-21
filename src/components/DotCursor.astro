@@ -6,6 +6,14 @@
  */
 ---
 
+<style is:global>
+  /* While the resting heart shows, it stands in for the system pointer. */
+  html.dot-cursor-heart,
+  html.dot-cursor-heart * {
+    cursor: none !important;
+  }
+</style>
+
 <script>
   import { mountDotCursor } from "../scripts/dotCursor";
   mountDotCursor();

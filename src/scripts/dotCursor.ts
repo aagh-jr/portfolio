@@ -1,10 +1,12 @@
 /**
- * Dotted cursor: a tail of dots follows the mouse and tapers to a fine point.
- * When the mouse rests, the same dots gather into a small dot-matrix heart
- * just above the pointer (same round dots and gray as the home horses).
+ * Dotted cursor: moving the mouse leaves a trail of separate round dots on a
+ * fixed dot grid, like a dot-matrix display. Dots never shrink or blend; the
+ * trail thins out by dots dropping away at random, so it ends in a scatter.
+ * When the mouse rests, a dot-matrix heart appears in place of the pointer
+ * (the system pointer is hidden while it shows) and breaks up on the next move.
  *
  * One fixed canvas, pointer-events none, drawn with requestAnimationFrame.
- * The loop sleeps once the heart has settled or the dots have faded out.
+ * The loop sleeps once the heart has formed or the trail is gone.
  * Off on touch screens (no hover pointer) and for prefers-reduced-motion.
  *
  * The motion itself lives in createDotSim (no DOM), so it can be stepped
@@ -20,7 +22,7 @@ declare global {
 
 /* ---------- Shape and feel (tweak here) ---------- */
 
-/** The resting heart, on the same kind of dot grid as the horses. */
+/** The resting heart, on the same dot grid as the trail. */
 const HEART = [
   ".XX.XX.",
   "XXXXXXX",
@@ -29,154 +31,159 @@ const HEART = [
   "..XXX..",
   "...X...",
 ];
-/** Distance between heart dots, in CSS px. */
-const PITCH = 4.4;
-/** Gap between the pointer tip and the heart's bottom dot, in CSS px. */
-const HEART_LIFT = 7;
-/** Dot radius at the head of the tail, at its fine point, and in the heart. */
-const R_HEAD = 2.4;
-const R_TIP = 0.45;
-const R_HEART = 1.75;
-/** How tightly the head follows the mouse, and each dot the one before it. */
-const FOLLOW_HEAD = 0.62;
-const FOLLOW_LINK = 0.52;
+/** Which heart cell sits on the pointer's own spot (column, row). */
+const HOT_COL = 3;
+const HOT_ROW = 2;
+/** Grid spacing and dot radius, in CSS px. The gap keeps every dot separate. */
+export const PITCH = 4.8;
+export const RADIUS = 1.7;
+/** Longest a trail dot lives, in seconds. Each dot gets a random share of it. */
+const TRAIL_S = 0.42;
+/** Chance that a dot beside the trail's center line lights up. */
+const SIDE_CHANCE = 0.55;
 /** How long the mouse must rest before the heart forms, in ms. */
-const REST_MS = 200;
-/** Seconds for the heart to form and to break apart. */
-const FORM_S = 0.55;
-const BREAK_S = 0.12;
+const REST_MS = 180;
+/** Seconds for the heart's dots to all appear, and to all drop away. */
+const FORM_S = 0.28;
+const BREAK_S = 0.1;
+/** Hide the system pointer once this share of the heart is showing. */
+const HIDE_AT = 0.35;
 
 /* ---------- Simulation (no DOM) ---------- */
 
 export interface Dot {
   x: number;
   y: number;
-  r: number;
-  a: number;
 }
 
 interface Cell {
-  dx: number;
-  dy: number;
+  gx: number;
+  gy: number;
+  dies: number;
 }
 
-/** Heart cells as offsets from the pointer tip, nearest the tip first. */
-function heartCells(): Cell[] {
-  const rows = HEART.length;
-  const cols = HEART[0].length;
-  const cells: Cell[] = [];
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      if (HEART[row][col] !== "X") continue;
-      cells.push({
-        dx: (col - (cols - 1) / 2) * PITCH,
-        // bottom row sits HEART_LIFT above the tip
-        dy: -HEART_LIFT - (rows - 1 - row) * PITCH,
-      });
-    }
-  }
-  // The head of the tail takes the bottom point, the tip of the tail the top
-  // lobes, so the heart builds upward out of the pointer.
-  const bottom = { dx: 0, dy: -HEART_LIFT };
-  const d = (c: Cell) => Math.hypot(c.dx - bottom.dx, c.dy - bottom.dy);
-  return cells.sort((p, q) => d(p) - d(q) || p.dx - q.dx);
-}
+const HEART_CELLS = (() => {
+  const out: { dc: number; dr: number }[] = [];
+  HEART.forEach((row, r) =>
+    [...row].forEach((ch, c) => {
+      if (ch === "X") out.push({ dc: c - HOT_COL, dr: r - HOT_ROW });
+    }),
+  );
+  return out;
+})();
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const easeInOut = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-/** Frame-rate independent version of "move k of the way each 60fps frame". */
-const follow = (k: number, dt: number) => 1 - Math.pow(1 - k, dt * 60);
 
-export function createDotSim() {
-  const cells = heartCells();
-  const n = cells.length;
-  const pts = cells.map(() => ({ x: 0, y: 0 }));
-  const out: Dot[] = cells.map(() => ({ x: 0, y: 0, r: 0, a: 0 }));
+export function createDotSim(rand: () => number = Math.random) {
+  const cells = new Map<string, Cell>();
+  // Each heart dot shows once the heart level passes its own threshold, so
+  // the heart appears and breaks up dot by dot in a scattered order.
+  const thresholds = HEART_CELLS.map(() => rand() * 0.9);
+  const out: Dot[] = [];
 
-  let mx = 0;
-  let my = 0;
-  let started = false;
-  let restFor = 0; // ms since the last move
-  let heart = 0; // 0 = tail, 1 = heart
-  let shown = 0; // overall fade
-  let present = false; // pointer is over the page
+  let now = 0;
+  let px = 0;
+  let py = 0;
+  let lx = 0; // last point the trail was drawn to
+  let ly = 0;
+  let dirty = false;
+  let present = false;
+  let lastMove = -1;
+  let heart = 0;
+  let resting = false;
+  let ax = 0; // heart anchor, in grid cells
+  let ay = 0;
+
+  const put = (gx: number, gy: number, dies: number) => {
+    const key = gx + "," + gy;
+    const c = cells.get(key);
+    if (c) c.dies = Math.max(c.dies, dies);
+    else cells.set(key, { gx, gy, dies });
+  };
+
+  /** Light up grid dots along the path from (x0, y0) to (x1, y1). */
+  const stamp = (x0: number, y0: number, x1: number, y1: number) => {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const dist = Math.hypot(dx, dy);
+    const steps = Math.max(1, Math.ceil(dist / (PITCH * 0.5)));
+    const nx = dist ? -dy / dist : 0; // across the direction of travel
+    const ny = dist ? dx / dist : 0;
+    for (let s = 1; s <= steps; s++) {
+      const x = x0 + (dx * s) / steps;
+      const y = y0 + (dy * s) / steps;
+      put(Math.round(x / PITCH), Math.round(y / PITCH), now + TRAIL_S * (0.35 + 0.65 * rand()));
+      if (!dist) continue;
+      for (const side of [-1, 1]) {
+        if (rand() > SIDE_CHANCE) continue;
+        put(
+          Math.round((x + side * nx * PITCH) / PITCH),
+          Math.round((y + side * ny * PITCH) / PITCH),
+          now + TRAIL_S * (0.1 + 0.35 * rand()),
+        );
+      }
+    }
+  };
 
   return {
-    count: n,
     /** The mouse moved to (x, y). */
     move(x: number, y: number) {
-      if (!started || shown < 0.02) {
-        // (Re)appear at the pointer instead of streaking in from far away.
-        for (const p of pts) {
-          p.x = x;
-          p.y = y;
-        }
-        heart = 0;
-        started = true;
+      if (!present) {
+        // (Re)entering: start the trail here, not from where it left.
+        lx = x;
+        ly = y;
       }
-      mx = x;
-      my = y;
-      restFor = 0;
+      px = x;
+      py = y;
+      dirty = true;
       present = true;
+      resting = false;
+      lastMove = now;
     },
     /** The pointer left the window. */
     leave() {
       present = false;
     },
     /**
-     * Advance by dt seconds. Returns true while anything is still moving,
+     * Advance by dt seconds. Returns true while anything is still changing,
      * false once it is safe to stop drawing frames.
      */
     step(dt: number): boolean {
-      if (!started) return false;
-      dt = Math.min(dt, 0.05);
-      restFor += dt * 1000;
-
-      const resting = restFor >= REST_MS;
-      heart = clamp01(heart + (resting ? dt / FORM_S : -dt / BREAK_S));
-      shown = clamp01(shown + (present ? dt / 0.15 : -dt / 0.3));
-
-      const kHead = follow(FOLLOW_HEAD, dt);
-      const kLink = follow(FOLLOW_LINK, dt);
-      const kHeart = follow(0.28, dt);
-      let moving = false;
-
-      for (let i = 0; i < n; i++) {
-        const p = pts[i];
-        // Each dot joins the heart a little after the one before it.
-        const lag = (i / n) * 0.45;
-        const h = easeInOut(clamp01((heart - lag) / (1 - lag)));
-
-        const lead = i === 0 ? { x: mx, y: my } : pts[i - 1];
-        const tx = lerp(lead.x, mx + cells[i].dx, h);
-        const ty = lerp(lead.y, my + cells[i].dy, h);
-        const k = lerp(i === 0 ? kHead : kLink, kHeart, h);
-        const nx = p.x + (tx - p.x) * k;
-        const ny = p.y + (ty - p.y) * k;
-        if (Math.abs(nx - p.x) > 0.02 || Math.abs(ny - p.y) > 0.02) moving = true;
-        p.x = nx;
-        p.y = ny;
-
-        const t = n > 1 ? i / (n - 1) : 0; // 0 head, 1 fine point
-        const o = out[i];
-        o.x = p.x;
-        o.y = p.y;
-        o.r = lerp(lerp(R_HEAD, R_TIP, Math.pow(t, 0.8)), R_HEART, h);
-        o.a = lerp(1 - 0.6 * t, 1, h) * shown;
+      now += Math.min(dt, 0.05);
+      if (dirty && present) {
+        stamp(lx, ly, px, py);
+        lx = px;
+        ly = py;
+        dirty = false;
       }
 
-      if (!present && shown === 0) return false;
-      const fading = present && shown < 1;
-      const forming = resting ? heart < 1 : heart > 0;
-      return moving || fading || forming || !resting;
+      resting = present && lastMove >= 0 && now - lastMove >= REST_MS / 1000;
+      if (resting && heart === 0) {
+        ax = Math.round(px / PITCH);
+        ay = Math.round(py / PITCH);
+      }
+      heart = clamp01(heart + (resting ? dt / FORM_S : -dt / BREAK_S));
+
+      out.length = 0;
+      for (const [key, c] of cells) {
+        if (c.dies <= now) cells.delete(key);
+        else out.push({ x: c.gx * PITCH, y: c.gy * PITCH });
+      }
+      HEART_CELLS.forEach((h, i) => {
+        if (heart > thresholds[i]) out.push({ x: (ax + h.dc) * PITCH, y: (ay + h.dr) * PITCH });
+      });
+
+      const waiting = present && !resting; // still watching for the rest
+      const changing = resting ? heart < 1 : heart > 0;
+      return cells.size > 0 || changing || waiting;
     },
     dots(): readonly Dot[] {
       return out;
     },
-    visible(): boolean {
-      return started && shown > 0;
+    /** True while the heart stands in for the system pointer. */
+    hidesPointer(): boolean {
+      // Back to the system pointer the moment the mouse moves again.
+      return heart >= HIDE_AT && resting;
     },
   };
 }
@@ -234,17 +241,18 @@ export function mountDotCursor() {
   const draw = () => {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (!sim.visible()) return;
+    // The heart takes the system pointer's place while it shows.
+    document.documentElement.classList.toggle("dot-cursor-heart", sim.hidesPointer());
+    const dots = sim.dots();
+    if (!dots.length) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = color;
-    for (const d of sim.dots()) {
-      if (d.a <= 0.01) continue;
-      ctx.globalAlpha = d.a;
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.beginPath();
+    for (const d of dots) {
+      ctx.moveTo(d.x + RADIUS, d.y);
+      ctx.arc(d.x, d.y, RADIUS, 0, Math.PI * 2);
     }
-    ctx.globalAlpha = 1;
+    ctx.fill();
   };
 
   const frame = (now: number) => {
@@ -286,6 +294,7 @@ export function mountDotCursor() {
       raf = 0;
       sim = createDotSim();
       canvas.remove();
+      document.documentElement.classList.remove("dot-cursor-heart");
     }
   };
 
