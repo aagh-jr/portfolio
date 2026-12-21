@@ -1,6 +1,6 @@
 ---
 // The small grey label that opens a part of a case study ("Discovery",
-// "Design"…), with the line that starts a section under it. It keeps
+// "Design"…), with the dotted line that starts a section under it. It keeps
 // --sp-label between that line and whatever follows, whatever gap its parent
 // uses: the parent publishes its gap as --gap (see .cs-stack in the page
 // styles) and the label makes up the rest.
@@ -13,7 +13,8 @@
     flex: 1 1 100%;
     margin: 0 0 calc(var(--sp-label) - var(--gap, 0px));
     padding-bottom: 24px;
-    border-bottom: 1px solid var(--cs-rule);
+    /* The line under it, as a row of round dots */
+    background: radial-gradient(circle, var(--cs-dot, #C2C4BE) 1px, transparent 1.4px) 0 100% / 6px 3px round no-repeat;
     font-family: var(--cs-font-display);
     font-weight: 600;
     font-size: 20px;

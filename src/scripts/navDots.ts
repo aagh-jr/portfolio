@@ -14,6 +14,9 @@
  * the loop sleeps once the outline has settled. prefers-reduced-motion
  * snaps it into place.
  *
+ * The dots sit on a square grid, like a pixel font: straight sides and a
+ * one-dot staircase at each corner, the way a pixel shape rounds a corner.
+ *
  * The motion lives in createOutlineSim and outlineDots (no DOM), so they
  * can be stepped outside a browser.
  */
@@ -23,12 +26,10 @@
 /** Space between the label and the outline's sides, in CSS px. */
 const PAD_X = 10;
 /** Space between the outline and the bar's inner capsule, top and bottom. */
-const INSET_Y = 3;
-/** Corner radius of the outline. */
-const CORNER = 11;
-/** Dot radius, and the spacing the dot count is picked from. */
-const DOT_R = 1.75;
-const PITCH = 8.6;
+const INSET_Y = 0;
+/** Dot radius, and the grid spacing (stretched a touch to fit each box). */
+const DOT_R = 1.6;
+const PITCH = 6.4;
 /** Spring: higher stiffness is quicker; damping ratio under 1 overshoots. */
 const STIFFNESS = 210;
 const DAMPING_RATIO = 0.8;
@@ -142,53 +143,22 @@ export function createOutlineSim(start: OutlineState) {
   };
 }
 
-/** How many dots go round a box this size: a multiple of 4, so the ring is
- * symmetric left to right and top to bottom. */
-export function dotCount(box: Box): number {
-  const r = Math.min(CORNER, box.h / 2, box.w / 2);
-  const perim = 2 * (box.w - 2 * r) + 2 * (box.h - 2 * r) + 2 * Math.PI * r;
-  return Math.max(8, Math.round(perim / PITCH / 4) * 4);
-}
-
-/** n evenly spaced points round a rounded rectangle, starting half a gap
- * either side of the top centre. */
-export function outlineDots(box: Box, n: number): { x: number; y: number }[] {
-  const r = Math.min(CORNER, box.h / 2, box.w / 2);
-  const sw = Math.max(0, box.w - 2 * r);
-  const sh = Math.max(0, box.h - 2 * r);
-  const arc = (Math.PI / 2) * r;
+/** The dots round a box: grid points on its edge, spaced about PITCH apart,
+ * with each corner point swapped for the one diagonally inside it, so the
+ * corner steps like a staircase. */
+export function outlineDots(box: Box): { x: number; y: number }[] {
+  const cols = Math.max(4, Math.round(box.w / PITCH));
+  const rows = Math.max(4, Math.round(box.h / PITCH));
   const left = box.x - box.w / 2;
   const top = box.y - box.h / 2;
-  const right = left + box.w;
-  const bottom = top + box.h;
-  // Clockwise from the top centre.
-  const segs: [number, (t: number) => { x: number; y: number }][] = [
-    [sw / 2, (t) => ({ x: box.x + t, y: top })],
-    [arc, (t) => corner(right - r, top + r, -Math.PI / 2 + t / r)],
-    [sh, (t) => ({ x: right, y: top + r + t })],
-    [arc, (t) => corner(right - r, bottom - r, t / r)],
-    [sw, (t) => ({ x: right - r - t, y: bottom })],
-    [arc, (t) => corner(left + r, bottom - r, Math.PI / 2 + t / r)],
-    [sh, (t) => ({ x: left, y: bottom - r - t })],
-    [arc, (t) => corner(left + r, top + r, Math.PI + t / r)],
-    [sw / 2, (t) => ({ x: left + r + t, y: top })],
-  ];
-  function corner(cx: number, cy: number, ang: number) {
-    return { x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) };
-  }
-  const perim = segs.reduce((s, [len]) => s + len, 0);
-  const gap = perim / n;
+  const at = (i: number, j: number) => ({
+    x: left + (i * box.w) / cols,
+    y: top + (j * box.h) / rows,
+  });
   const out: { x: number; y: number }[] = [];
-  let seg = 0;
-  let segStart = 0;
-  for (let i = 0; i < n; i++) {
-    const s = gap / 2 + i * gap;
-    while (seg < segs.length - 1 && s > segStart + segs[seg][0]) {
-      segStart += segs[seg][0];
-      seg++;
-    }
-    out.push(segs[seg][1](Math.min(s - segStart, segs[seg][0])));
-  }
+  for (let i = 2; i <= cols - 2; i++) out.push(at(i, 0), at(i, rows));
+  for (let j = 2; j <= rows - 2; j++) out.push(at(0, j), at(cols, j));
+  out.push(at(1, 1), at(cols - 1, 1), at(1, rows - 1), at(cols - 1, rows - 1));
   return out;
 }
 
@@ -245,20 +215,17 @@ export function mountNavDots() {
 
   const currentPill = () => pills.find((p) => p.hasAttribute("aria-current"));
 
-  // Dot count from the widest tab, fixed while moving so dots don't pop.
-  let circles: SVGCircleElement[] = [];
-  const setCount = () => {
-    const n = Math.max(...pills.map((p) => dotCount(boxFor(p))));
-    if (n === circles.length) return;
-    svg.replaceChildren();
-    circles = Array.from({ length: n }, () => {
+  // One circle per dot; a wider box takes another column of dots, so the
+  // pool grows as needed and spare circles are hidden.
+  const circles: SVGCircleElement[] = [];
+  const ensure = (n: number) => {
+    while (circles.length < n) {
       const c = document.createElementNS(SVG_NS, "circle");
       c.setAttribute("r", String(DOT_R));
       svg.appendChild(c);
-      return c;
-    });
+      circles.push(c);
+    }
   };
-  setCount();
 
   // Start where the last page left off, if that was moments ago and the nav
   // is laid out the same; otherwise right on this page's tab.
@@ -289,10 +256,17 @@ export function mountNavDots() {
     const s = sim.state();
     svg.style.opacity = String(s.a);
     svg.style.visibility = s.a > 0.001 ? "visible" : "hidden";
-    const pts = outlineDots(s, circles.length);
-    pts.forEach((p, i) => {
-      circles[i].setAttribute("cx", p.x.toFixed(2));
-      circles[i].setAttribute("cy", p.y.toFixed(2));
+    const pts = outlineDots(s);
+    ensure(pts.length);
+    circles.forEach((c, i) => {
+      const p = pts[i];
+      if (!p) {
+        c.setAttribute("display", "none");
+        return;
+      }
+      c.removeAttribute("display");
+      c.setAttribute("cx", p.x.toFixed(2));
+      c.setAttribute("cy", p.y.toFixed(2));
     });
   };
 
@@ -334,7 +308,6 @@ export function mountNavDots() {
 
   // Layout changes (resize, fonts arriving): re-measure and settle at once.
   const relayout = () => {
-    setCount();
     const p = currentPill();
     lastPill = p;
     sim.setTarget(p ? boxFor(p) : null);
