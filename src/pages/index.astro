@@ -8,6 +8,7 @@ import BoardTile from "../components/lab/BoardTile.astro";
 import BubbleTile from "../components/lab/BubbleTile.astro";
 import PlannerTile from "../components/lab/PlannerTile.astro";
 import AboutPiles from "../components/AboutPiles.astro";
+import GallopHorses from "../components/GallopHorses.astro";
 import ProjectCover from "../components/ProjectCover.astro";
 
 const all = (await getCollection("projects")).sort(
@@ -32,6 +33,8 @@ const labFeature = all.find((p) => p.data.section === "lab");
     <section class="hero" aria-label="Introduction">
       <div class="hero-page">
         <div class="hero-main"><div id="slot" aria-hidden="true"></div></div>
+        <!-- Dotted horses galloping in stop motion under the letter -->
+        <GallopHorses />
         <a class="see-more" href="#work">See my work ↓</a>
       </div>
     </section>
