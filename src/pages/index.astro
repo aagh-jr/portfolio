@@ -82,17 +82,13 @@ const labFeature = all.find((p) => p.data.section === "lab");
       </div>
       </div>
       </div>
-      <!-- The pointer over a case study's cover: a square holding its summary
-           (see .case-cursor and initCaseCursor below). -->
-      <div class="case-cursor" aria-hidden="true"></div>
     </section>
 
     <section class="stack" id="lab" aria-label="Lab">
       <!-- The Lab: smaller, non-case-study work in a bento grid (4 columns
            by 6 rows on desktop, 2 columns on phones). Each tile is its own
            component in src/components/lab/; the grid only places them (see
-           .lab-grid's grid-template-areas). Anything with a data-summary gets
-           the summary cursor (initCaseCursor). -->
+           .lab-grid's grid-template-areas). -->
       <div class="lab-wrap">
         <div class="lab-grid">
           {labFeature?.data && (
@@ -630,39 +626,9 @@ const labFeature = all.find((p) => p.data.section === "lab");
   /* The cover itself (and its dark-mode look) is in ProjectCover.astro,
      shared with the end of each case study. */
 
-  /* With a mouse, the summary moves into the pointer: over a cover the
-     arrow becomes a box holding it, wrapped to a fixed width and just tall
-     enough for its lines, which pops in and follows the mouse
-     (initCaseCursor). Below the cover it's then only for screen readers,
+  /* With a mouse, the summary below the cover is only for screen readers,
      which saves the cards its lines. Touch keeps it in place. */
-  .case-cursor {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 50;
-    width: 340px;
-    box-sizing: border-box;
-    padding: 9px 22px;
-    transform-origin: 0 0;
-    border-radius: 0 16px 16px 16px; /* square where the pointer is */
-    background: var(--ink);
-    color: var(--paper);
-    font-size: 15px;
-    font-weight: 500;
-    line-height: 21px;
-    pointer-events: none;
-    opacity: 0;
-    scale: 0.6;
-    transition:
-      opacity 160ms ease,
-      scale 220ms var(--ease-expo);
-  }
-  .case-cursor.is-on {
-    opacity: 1;
-    scale: 1;
-  }
   @media (hover: hover) and (pointer: fine) {
-    [data-summary] { cursor: none; }
     .project-desc {
       position: absolute;
       width: 1px;
@@ -672,9 +638,6 @@ const labFeature = all.find((p) => p.data.section === "lab");
       white-space: nowrap;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .case-cursor { transition: none; }
-  }
   .project:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 6px;
@@ -682,7 +645,7 @@ const labFeature = all.find((p) => p.data.section === "lab");
   }
 
   /* The title on the left and its type on the right, on one line and in
-     one voice; the summary below only shows on touch (see .case-cursor). */
+     one voice; the summary below only shows on touch. */
   .details {
     display: grid;
     gap: 8px;
@@ -888,29 +851,6 @@ const labFeature = all.find((p) => p.data.section === "lab");
     });
   }
 
-  // ── Case study covers: the pointer becomes the summary ──
-  // Over a case study's cover or the Lab's NPS box (anything with a
-  // data-summary), a mouse's pointer turns into .case-cursor, its top left
-  // corner on the pointer (so every summary starts at the same spot),
-  // filled with that summary. It leaves with the pointer.
-  function initCaseCursor() {
-    const square = document.querySelector<HTMLElement>(".case-cursor");
-    if (!square) return;
-    const follow = (e: PointerEvent) => {
-      square.style.translate = `${e.clientX}px ${e.clientY}px`;
-    };
-    document.querySelectorAll<HTMLElement>("#home [data-summary]").forEach((cover) => {
-      cover.addEventListener("pointerenter", (e) => {
-        if (e.pointerType !== "mouse") return;
-        square.textContent = cover.dataset.summary ?? "";
-        follow(e);
-        square.classList.add("is-on");
-      });
-      cover.addEventListener("pointermove", follow);
-      cover.addEventListener("pointerleave", () => square.classList.remove("is-on"));
-    });
-  }
-
   // ── Work carousel ── (geometry: workCarousel in scripts/workScroll.ts)
   function initWorkCarousel() {
     const update = () => syncWorkCarousel();
@@ -933,9 +873,8 @@ const labFeature = all.find((p) => p.data.section === "lab");
     // but a swipe skips the dwell (a sideways swipe has nothing else to show
     // there). Right is down, left is up; past either end the rest scrolls
     // the page. Handled here, not by the browser, so a swipe left doesn't
-    // turn into "back". Listened for on the window, not the carousel (the
-    // case cursor over a cover sits outside it), while any of the carousel
-    // is on screen.
+    // turn into "back". Listened for on the window, not the carousel, while
+    // any of the carousel is on screen.
     window.addEventListener(
       "wheel",
       (e) => {
@@ -974,7 +913,6 @@ const labFeature = all.find((p) => p.data.section === "lab");
     showSeeMore();
     placeScroll();
     initLab();
-    initCaseCursor();
     initWorkCarousel();
   }
 
