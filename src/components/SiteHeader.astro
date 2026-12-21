@@ -85,8 +85,6 @@ const navLinks: { label: string; section: string; current: boolean; dots: DotIco
         ))}
       </span>
     </nav>
-    <span class="neck" aria-hidden="true"></span>
-    <a class="seg contact" href="mailto:abel.aagh@gmail.com"><span class="seg-in">Contact</span></a>
   </div>
   ) : (
   <div class:list={["nav-bar", NAV === "side" && "nav-bar--side"]}>
@@ -120,10 +118,22 @@ const navLinks: { label: string; section: string; current: boolean; dots: DotIco
     </a>
   </div>
   )}
-  <button id="siteThemeBtn" class="theme-btn" type="button" aria-label="Switch to dark mode">
-    <svg class="sun" width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" /><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M3.05 12.95l1.13-1.13M11.82 4.18l1.13-1.13" /></svg>
-    <svg class="moon" width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z" /></svg>
-  </button>
+  <!-- Top right: Contact (plain bar only) and light/dark, as dotted icons
+       split by a thin rule -->
+  <div class:list={["side-btns", NAV === "plain" && "side-btns--clear"]}>
+    {NAV === "plain" && (
+      <>
+        <a class="side-btn contact-btn" href="mailto:abel.aagh@gmail.com" aria-label="Contact">
+          <svg class="dot-icon" viewBox="0 0 24 24" aria-hidden="true" set:html={dotIcon("envelope")} />
+        </a>
+        <span class="side-rule" aria-hidden="true"></span>
+      </>
+    )}
+    <button id="siteThemeBtn" class="side-btn theme-btn" type="button" aria-label="Switch to dark mode">
+      <svg class="sun dot-icon" viewBox="0 0 24 24" aria-hidden="true" set:html={dotIcon("sun")} />
+      <svg class="moon dot-icon" viewBox="0 0 24 24" aria-hidden="true" set:html={dotIcon("moon")} />
+    </button>
+  </div>
 </header>
 
 <style>
@@ -296,6 +306,9 @@ const navLinks: { label: string; section: string; current: boolean; dots: DotIco
   /* ── Plain variant (NAV = "plain"): the four links in one part, split by
      thin rules, labels only; Contact bridged on in its outlined capsule ── */
   .nav-bar--plain { --h: 48px; }
+  /* No bubble behind the plain bar: just the tabs and their rules */
+  .nav-bar--plain { filter: none; }
+  .nav-bar--plain .seg { background: none; }
   .nav-bar--plain .seg {
     flex-direction: row;
     padding: 5px;
@@ -409,18 +422,57 @@ const navLinks: { label: string; section: string; current: boolean; dots: DotIco
     outline-offset: 2px;
   }
 
-  /* Top right, a dark circle: light/dark, sun in light, moon in dark */
-  .theme-btn {
+  /* Top right: Contact and light/dark side by side. */
+  .side-btns {
     position: absolute;
     top: 10px;
     right: 20px;
+    display: flex;
+    align-items: center;
+    height: 48px;
+  }
+  /* Plain bar: no bubbles, just the two dotted icons and a rule between */
+  .side-btns--clear .side-btn {
+    width: 44px;
+    height: 44px;
+    background: none;
+    box-shadow: none;
+  }
+  .side-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    color: var(--hdr-nav);
+    text-decoration: none;
+    border-bottom: none; /* case-study CSS underlines links via border */
+    pointer-events: auto;
+    transition: color 0.2s ease;
+  }
+  .side-btn:hover { color: var(--hdr-ink); }
+  .side-btn:focus-visible {
+    outline: 2px solid var(--hdr-ink);
+    outline-offset: 2px;
+  }
+  .side-btn .dot-icon { width: 20px; height: 20px; }
+  .side-rule {
+    flex: none;
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+    background: var(--hdr-rule);
+  }
+  /* Light/dark: sun in light, moon in dark */
+  .theme-btn {
     display: grid;
     place-items: center;
     flex: none;
     width: var(--h);
     padding: 0;
     border: 0;
-    /* Its original colours, not the bar's: light in light mode */
+    /* Its own colours, not the bar's: light in light mode (no bubble on
+       the plain bar, see .side-btns--clear) */
     background: var(--hdr-bg);
     box-shadow: inset 0 0 0 1px var(--hdr-rule);
     color: var(--hdr-nav);
@@ -428,11 +480,7 @@ const navLinks: { label: string; section: string; current: boolean; dots: DotIco
     transition: color 0.2s ease;
   }
   .theme-btn svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    fill: currentColor;
     transition: transform 0.4s ease;
   }
   .theme-btn:hover {
@@ -505,12 +553,15 @@ const navLinks: { label: string; section: string; current: boolean; dots: DotIco
       left: 12px;
       transform: none;
     }
-    .theme-btn { right: 12px; }
+    .side-btns { right: 12px; }
   }
   /* Phones: icons only, a smaller bar */
   @media (max-width: 519px) {
     .nav-bar { --h: 44px; }
     .theme-btn { --h: 42px; }
+    .side-btns--clear .side-btn { width: 38px; height: 38px; }
+    .side-btn .dot-icon { width: 18px; height: 18px; }
+    .side-rule { margin: 0 2px; }
     .neck { --nc: 0.5px; }
     .nav-label { display: none; }
     .seg { padding: 0 15px; }

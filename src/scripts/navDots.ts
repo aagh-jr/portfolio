@@ -14,8 +14,8 @@
  * the loop sleeps once the outline has settled. prefers-reduced-motion
  * snaps it into place.
  *
- * The dots sit on a square grid, like a pixel font: straight sides and a
- * one-dot staircase at each corner, the way a pixel shape rounds a corner.
+ * The dots sit on a square grid, like a pixel font: straight sides, and
+ * each corner dot left out so the corner takes a single step in.
  *
  * The motion lives in createOutlineSim and outlineDots (no DOM), so they
  * can be stepped outside a browser.
@@ -144,8 +144,8 @@ export function createOutlineSim(start: OutlineState) {
 }
 
 /** The dots round a box: grid points on its edge, spaced about PITCH apart,
- * with each corner point swapped for the one diagonally inside it, so the
- * corner steps like a staircase. */
+ * with the 4 corner points left out, so each corner is one step: side,
+ * down, side. */
 export function outlineDots(box: Box): { x: number; y: number }[] {
   const cols = Math.max(4, Math.round(box.w / PITCH));
   const rows = Math.max(4, Math.round(box.h / PITCH));
@@ -156,9 +156,8 @@ export function outlineDots(box: Box): { x: number; y: number }[] {
     y: top + (j * box.h) / rows,
   });
   const out: { x: number; y: number }[] = [];
-  for (let i = 2; i <= cols - 2; i++) out.push(at(i, 0), at(i, rows));
-  for (let j = 2; j <= rows - 2; j++) out.push(at(0, j), at(cols, j));
-  out.push(at(1, 1), at(cols - 1, 1), at(1, rows - 1), at(cols - 1, rows - 1));
+  for (let i = 1; i <= cols - 1; i++) out.push(at(i, 0), at(i, rows));
+  for (let j = 1; j <= rows - 1; j++) out.push(at(0, j), at(cols, j));
   return out;
 }
 
