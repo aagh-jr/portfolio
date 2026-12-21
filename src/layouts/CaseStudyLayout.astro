@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import CaseEnd from "../components/CaseEnd.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import ThemeInit from "../components/ThemeInit.astro";
+import DotCursor from "../components/DotCursor.astro";
 import "../styles/fonts.css";
 
 export interface Props {
@@ -86,6 +87,7 @@ const ogImage = new URL(image, Astro.site);
   </head>
   <body>
     <SiteHeader />
+    <DotCursor />
     <slot />
     {workCard && <CaseEnd project={workCard} />}
     <script>
