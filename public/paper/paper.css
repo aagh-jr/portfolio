@@ -126,9 +126,10 @@ body.typing { cursor:text; }
 /* Indent switch: a tab before each paragraph (not the greeting or the sign-off) */
 body.indent .note .body { text-indent:4ch; }
 .signoff { margin-top:22px !important; color:var(--ink-muted); }
-/* Pixel signature: Pearl on its 10-unit grid. Whole pixels per unit only (6, 5 or 4), never fluid. */
+/* Signature: "Abel Angel" set in bianzhidai Pearl (OFL, Xiaoyuan Gao, notyourtype and Velvetyne), its dots
+   on the font's 10-unit grid. --sig-h is 9 units; whole pixels per unit only (6, 5 or 4), never fluid. */
 .sig { --sig-h:36px; position:relative; display:block; width:max-content; margin-top:12px; }
-.signature { display:block; fill:var(--ink); width:calc(var(--sig-h) * 73 / 9); height:var(--sig-h); }
+.signature { display:block; fill:var(--ink); width:calc(var(--sig-h) * 75.75 / 9); height:calc(var(--sig-h) * 9.25 / 9); }
 /* Invisible real text over the pixel name, so it can be selected and copied like the rest */
 .sig-text { position:absolute; inset:0; color:transparent; white-space:nowrap; font-size:calc(var(--sig-h) * .8);
   line-height:var(--sig-h); text-align:justify; text-align-last:justify; }

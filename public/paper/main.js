@@ -1064,7 +1064,7 @@
     for (const sh of shapes) {
       const el = document.createElement('div');
       el.className = 'letter';
-      fall(el, `<svg class="sigCut" width="${sh.w}" height="${sh.h}" viewBox="0 0 ${sh.w / sh.sx} ${sh.h / sh.sy}" shape-rendering="crispEdges"><path d="${sh.d}"/></svg>`,
+      fall(el, `<svg class="sigCut" width="${sh.w}" height="${sh.h}" viewBox="0 0 ${sh.w / sh.sx} ${sh.h / sh.sy}"><path d="${sh.d}"/></svg>`,
         sh.x, sh.y, sh.w, sh.h, 3);
     }
   }
