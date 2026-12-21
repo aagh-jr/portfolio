@@ -16,6 +16,9 @@ const brandName = "Abel Angel";
 // A project page lights the pill of the section its card sits in.
 const project = (await getCollection("projects")).find((p) => p.data.href === path);
 const inLab = project?.data.section === "lab";
+// Case studies are light whatever the theme. With no bar behind it, the
+// plain nav takes the light colours there too, or it would vanish.
+const lightOnly = path.startsWith("/projects");
 
 // Icon variant: an icon over each label. The icons are Lucide's
 // (lucide.dev, ISC licence: folder, flask-conical, user, file-text, mail),
@@ -48,7 +51,7 @@ const navLinks: { label: string; section: string; current: boolean; dots: DotIco
 ];
 ---
 
-<header class="site-header">
+<header class:list={["site-header", NAV === "plain" && lightOnly && "site-header--light"]}>
   <!-- One span per letter so the home page can spell the name out as you
        scroll off the hero. Elsewhere it's simply all there. -->
   <a
@@ -157,7 +160,7 @@ const navLinks: { label: string; section: string; current: boolean; dots: DotIco
     font-family: "Geist Mono", ui-monospace, monospace;
     font-size: 14px;
   }
-  :global(:root[data-theme="dark"]) .site-header {
+  :global(:root[data-theme="dark"]) .site-header:not(.site-header--light) {
     --hdr-bg: #25241f;
     --hdr-rule: #36352f;
     --hdr-ink: #ecebe6;
