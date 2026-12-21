@@ -8,6 +8,7 @@
 // (~/Developer/parchment). The theme itself is set before first paint by
 // ThemeInit.astro in each layout's <head>.
 import { getCollection } from "astro:content";
+import { dotIcon, type DotIconName } from "./dotIcons";
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isHome = path === "/";
@@ -23,7 +24,8 @@ const inLab = project?.data.section === "lab";
 const ICONS = true;
 // Which bar:
 //   "plain" (in use): one bar along the top, the four section links in one
-//     part split by thin rules, bridged to Contact; no icons.
+//     part split by thin rules, bridged to Contact; a dotted icon left of
+//     each label (dotIcons.ts), not the Lucide ones below.
 //   "top": every link its own part, Lucide icon over label, along the top.
 //   "side": the same parts as circles in a column down the left edge.
 const NAV: "plain" | "top" | "side" = "plain";
@@ -35,11 +37,14 @@ const icon = {
   contact: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
 } as const;
 
-const navLinks = [
-  { label: "Work", section: "work", current: path.startsWith("/projects") && !inLab },
-  { label: "Lab", section: "lab", current: inLab },
-  { label: "About", section: "about", current: false },
-  { label: "Resume", section: "resume", current: false },
+const onWorkProject = path.startsWith("/projects") && !inLab;
+// Plain bar: a dotted icon left of each label. Work's folder opens while
+// you're on one of its projects.
+const navLinks: { label: string; section: string; current: boolean; dots: DotIconName }[] = [
+  { label: "Work", section: "work", current: onWorkProject, dots: onWorkProject ? "folder-open" : "folder" },
+  { label: "Lab", section: "lab", current: inLab, dots: "toy-block" },
+  { label: "About", section: "about", current: false, dots: "person" },
+  { label: "Resume", section: "resume", current: false, dots: "document-fold-lines" },
 ];
 ---
 
@@ -74,7 +79,8 @@ const navLinks = [
             data-section={n.section}
             aria-current={n.current ? "page" : undefined}
           >
-            {n.label}
+            <svg class="dot-icon" viewBox="0 0 24 24" aria-hidden="true" set:html={dotIcon(n.dots)} />
+            <span class="nav-label">{n.label}</span>
           </a>
         ))}
       </span>
@@ -318,6 +324,14 @@ const navLinks = [
   }
   .nav-bar--plain .pill:hover,
   .nav-bar--plain .pill[aria-current] { color: var(--bar-ink); }
+  /* The dotted icon left of each label, in the label's colour */
+  .nav-bar--plain .pill { gap: 7px; }
+  .dot-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
   .nav-bar--plain .pill:first-child { padding-left: 18px; --mid: 2px; }
   .nav-bar--plain .pill:last-child { padding-right: 18px; --mid: -2px; }
   .nav-bar--plain .pill + .pill::before {
@@ -505,7 +519,8 @@ const navLinks = [
     .nav-bar--plain { --h: 42px; }
     .nav-bar--plain .seg { font-size: 13px; padding: 5px; }
     .nav-bar--plain .nav-label { display: inline; }
-    .nav-bar--plain .pill { padding: 0 9px; }
+    .nav-bar--plain .pill { padding: 0 9px; gap: 4px; }
+    .dot-icon { width: 14px; height: 14px; }
     .nav-bar--plain .pill:first-child { padding-left: 13px; }
     .nav-bar--plain .pill:last-child { padding-right: 13px; }
     .nav-bar--plain .contact .seg-in { padding: 0 14px; }
@@ -518,6 +533,8 @@ const navLinks = [
     .nav-bar--side .pill::after { width: 30px; height: 40px; margin: -20px 0 0; }
   }
   @media (max-width: 389px) {
+    /* Too tight for both: labels only */
+    .dot-icon { display: none; }
     .nav-bar--plain .pill { padding: 0 7px; }
     .nav-bar--plain .pill:first-child { padding-left: 10px; }
     .nav-bar--plain .pill:last-child { padding-right: 10px; }
