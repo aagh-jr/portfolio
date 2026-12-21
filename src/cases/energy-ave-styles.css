@@ -26,6 +26,8 @@
   --ink-2: #2B2F33;
   --muted: #5E6368;
   --line: #E4E5E2;
+  /* Dividers are rows of round dots, darker than a hairline to match its weight */
+  --dot: #C2C4BE;
   --soft: #F3F4F2;
   --green-bg: #E3F1E4;
   --green: #2E6B3A;
@@ -134,7 +136,7 @@ body {
   line-height: 1.2;
   color: var(--muted);
   padding-bottom: 24px;
-  border-bottom: 1px solid var(--line);
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.4px) 0 100% / 6px 3px round no-repeat;
 }
 
 /* ── Buttons and pills ── */
@@ -360,21 +362,36 @@ body {
   text-align: left;
   font-weight: 500;
   color: #4A4F55;
-  background: var(--soft);
+  background-color: var(--soft);
   padding: var(--s-tile);
 }
 .ea-tbl td {
   padding: var(--s-tile);
   vertical-align: top;
-  border-top: 1px solid var(--line);
+  /* Row rule: dots along the top */
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.4px);
+  background-position: 0 0;
+  background-size: 6px 3px;
+  background-repeat: round no-repeat;
   color: #4A4F55;
 }
 .ea-tbl td:first-child,
 .ea-tbl td:last-child { color: var(--ink); }
-/* Vertical rules between columns (not on the outer edges; the frame covers those) */
-.ea-tbl :is(th, td) + :is(th, td) { border-left: 1px solid var(--line); }
-.ea-tbl th.ea-ours { background: #E6EFF9; color: var(--blue); font-weight: 600; }
-.ea-tbl td.ea-ours { background: #F3F8FD; color: var(--ink); }
+/* Dotted rules between columns (not on the outer edges; the frame covers those) */
+.ea-tbl th + th {
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.4px);
+  background-position: 0 0;
+  background-size: 3px 6px;
+  background-repeat: no-repeat round;
+}
+.ea-tbl td + td {
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.4px), radial-gradient(circle, var(--dot) 1px, transparent 1.4px);
+  background-position: 0 0, 0 0;
+  background-size: 6px 3px, 3px 6px;
+  background-repeat: round no-repeat, no-repeat round;
+}
+.ea-tbl th.ea-ours { background-color: #E6EFF9; color: var(--blue); font-weight: 600; }
+.ea-tbl td.ea-ours { background-color: #F3F8FD; color: var(--ink); }
 .ea-tbl tr.ea-total { background: var(--soft); font-weight: 600; }
 .ea-tbl tr.ea-total td { color: var(--ink); }
 

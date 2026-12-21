@@ -59,8 +59,9 @@ const captionId = `${id}-caption`;
   table :global(td) {
     padding: 14px 20px;
   }
-  table :global(tbody tr) {
-    border-top: 1px solid var(--cs-rule-soft);
+  /* Row rules: a row of dots along the top of each body cell */
+  table :global(tbody td) {
+    background: radial-gradient(circle, var(--cs-dot, #C2C4BE) 1px, transparent 1.4px) 0 0 / 6px 3px round no-repeat;
   }
   table :global(td:nth-child(2)) {
     color: var(--cs-soft);
@@ -87,7 +88,13 @@ const captionId = `${id}-caption`;
   .divided :global(td:first-child) {
     width: 50%;
   }
-  .divided :global(:is(th, td) + :is(th, td)) {
-    border-left: 1px solid var(--cs-rule);
+  /* Column rules: a column of dots down the left of each later cell */
+  .divided :global(th + th) {
+    background: radial-gradient(circle, var(--cs-dot, #C2C4BE) 1px, transparent 1.4px) 0 0 / 3px 6px no-repeat round;
+  }
+  .divided :global(td + td) {
+    background:
+      radial-gradient(circle, var(--cs-dot, #C2C4BE) 1px, transparent 1.4px) 0 0 / 6px 3px round no-repeat,
+      radial-gradient(circle, var(--cs-dot, #C2C4BE) 1px, transparent 1.4px) 0 0 / 3px 6px no-repeat round;
   }
 </style>

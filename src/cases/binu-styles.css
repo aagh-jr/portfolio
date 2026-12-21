@@ -13,6 +13,9 @@
   --cs-muted: #5E6368;
   --cs-rule: #E4E5E2;
   --cs-rule-soft: #ECEDEA;
+  /* Dividers are rows of round dots, so they take a darker gray than a
+     solid hairline to read at the same weight */
+  --cs-dot: #C2C4BE;
   --cs-dash: #C9CBC6;
   --cs-frame: #DADBD7;
   --cs-link: #2F5E8C;
@@ -203,8 +206,10 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; }
   gap: 32px 32px;
   margin: 0;
   padding: 24px 0;
-  border-top: 1px solid var(--cs-rule);
-  border-bottom: 1px solid var(--cs-rule);
+  /* Dotted rules above and below */
+  background:
+    radial-gradient(circle, var(--cs-dot) 1px, transparent 1.4px) 0 0 / 6px 3px round no-repeat,
+    radial-gradient(circle, var(--cs-dot) 1px, transparent 1.4px) 0 100% / 6px 3px round no-repeat;
 }
 .cs-meta > div { display: flex; flex-direction: column; gap: 6px; }
 .cs-meta dt { font-size: 13px; color: var(--cs-muted); }

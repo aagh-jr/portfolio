@@ -42,7 +42,8 @@
 .cs-split-caption {
   margin-top: 32px;
   padding-top: 24px;
-  border-top: 1px solid var(--hairline);
+  /* Dotted rule above */
+  background: radial-gradient(circle, var(--hairline-strong, rgba(0, 0, 0, 0.18)) 1px, transparent 1.4px) 0 0 / 6px 3px round no-repeat;
 }
 /* The book viewers read their stage height from --book-stage, sized in
    cqw so it tracks the column's width rather than the viewport. The viewer
