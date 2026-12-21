@@ -1,0 +1,121 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { ShotProduct } from "./previews/thumbs/ProductShot";
+
+// A case study's cover, exactly as the home page's Work cards draw it. Shared
+// by the home page and the end of each case study (CaseEnd), so the cover a
+// case study shrinks back into is the same box the card on the home page is,
+// down to the pixel. `name` keeps a live cover (Binu's stage) running across
+// a page change between the two, instead of drawing it afresh at its
+// pre-hydration size.
+export interface Props {
+  project: CollectionEntry<"projects">;
+  name?: string;
+}
+
+const { project: p, name } = Astro.props;
+---
+
+{
+  p.data.coverComponent === "binu-product" ? (
+    <div class="cover cover--stage" data-summary={p.data.tagline} data-ss-fill>
+      {name ? (
+        <ShotProduct client:visible transition:persist={`${name}-stage`} />
+      ) : (
+        <ShotProduct client:visible />
+      )}
+    </div>
+  ) : (
+    <div class="cover" data-summary={p.data.tagline}>
+      <div
+        class:list={["screen", p.data.variant === "cover" && "screen--cover"]}
+        style={p.data.coverBg ? `background:${p.data.coverBg};` : undefined}
+      >
+        {p.data.variant === "cover" ? (
+          <span class="screen-label" style={`color:${p.data.coverFg};`}>
+            {p.data.coverLabel}
+          </span>
+        ) : (
+          <img
+            class:list={["screen-img", `screen-img--${p.data.coverFit}`]}
+            src={p.data.coverImage}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+<style>
+  /* Grey cover with the project "screen" centred in it. */
+  .cover {
+    aspect-ratio: 759 / 480; /* shorter than the 759 × 494 design */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 9.6px;
+    border: 1px solid #ccd4d8;
+    background: rgba(229, 235, 238, 0.75);
+  }
+  :global(:root[data-theme="dark"]) .cover {
+    border-color: #36352f;
+    background: #25241f;
+  }
+  /* A live stageshow cover (coverComponent): the stage fills the card and
+     sets its own height, so the phone layout isn't clipped to 759/480. */
+  .cover--stage {
+    display: block;
+    position: relative;
+    aspect-ratio: auto;
+    /* The frame is drawn on the stage itself, not this box: on a wide screen
+       the stage stops at 2x its design size and centres, and a grey box
+       around it would show as bands either side. */
+    border: none;
+    background: none;
+    overflow: visible;
+  }
+  .cover--stage :global(.ss-fit) { width: 100%; }
+  .cover--stage :global(.ss-stage) {
+    border-radius: 9.6px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px #ccd4d8;
+  }
+  .screen {
+    position: relative;
+    width: 60.1%;
+    aspect-ratio: 456.2 / 304.2;
+    overflow: hidden;
+    border-radius: 7.2px;
+    border: 2px solid var(--ink, #1c1c18);
+    background: #fffafa;
+    box-shadow: 0 16.8px 38.4px -21.6px rgba(28, 28, 24, 0.45);
+  }
+  .screen--cover {
+    border: none;
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .screen-label {
+    font-size: 26px;
+    font-weight: 500;
+  }
+  .screen-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .screen-img--cover { object-fit: cover; }
+  .screen-img--contain {
+    inset: 12%;
+    width: 76%;
+    height: 76%;
+    object-fit: contain;
+  }
+</style>

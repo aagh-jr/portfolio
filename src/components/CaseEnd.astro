@@ -1,0 +1,100 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ProjectCover from "./ProjectCover.astro";
+
+// The end of a case study: its cover is the last thing on the page, drawn
+// large. Scrolling on, it pins and shrinks back down into the box its card
+// fills on the home page, the page under it turns into the home page's
+// paper, and at the bottom the site changes to the home page with that card
+// already in place (scripts/caseEnd.ts). For that one change the cover and
+// the home card share a view-transition name, so nothing moves.
+//
+// Without JS, or with reduced motion, it's a plain card-sized cover that
+// links back to the work.
+export interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const href = project.data.href!;
+---
+
+<section class="case-end" data-case-end data-href={href} data-name={`cover-${project.id}`} aria-label="Back to all work">
+  <div class="case-end-screen">
+    <div class="case-end-ground" aria-hidden="true"></div>
+    <a class="case-end-card" href="/" aria-label={`Back to all work (${project.data.title})`}>
+      <ProjectCover project={project} name={`cover-${project.id}`} />
+    </a>
+  </div>
+</section>
+
+<style>
+  /* The home page's paper and ink, so the cover lands on the same ground */
+  .case-end {
+    --paper: #ffffff;
+    --ink: #1c1c18;
+    position: relative;
+    padding: 120px 24px 160px;
+  }
+  :global(:root[data-theme="dark"]) .case-end {
+    --paper: #141412;
+    --ink: #ecebe6;
+  }
+  .case-end-card {
+    display: block;
+    width: min(760px, 100%);
+    margin: 0 auto;
+    color: inherit;
+    text-decoration: none;
+  }
+  .case-end-card:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 6px;
+    border-radius: 10px;
+  }
+  .case-end-ground {
+    display: none;
+  }
+
+  /* Live (caseEnd.ts adds .is-live; never with reduced motion). The section
+     is one pinned screen plus --run of scroll, over which the cover shrinks
+     from --s0 to 1 and slides from the middle of the screen (--ty0) into
+     its card's box (--end-left, --end-top, --end-w). --p (0..1) is how far. */
+  .case-end.is-live {
+    /* above a case study's fixed side rail (40), under the header (50) */
+    z-index: 45;
+    padding: 0;
+    height: calc(100vh + var(--run, 120vh));
+  }
+  .is-live .case-end-screen {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .is-live .case-end-ground {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    opacity: var(--ground, 0);
+  }
+  .is-live .case-end-card {
+    position: absolute;
+    left: var(--end-left);
+    top: var(--end-top);
+    width: var(--end-w);
+    margin: 0;
+    transform-origin: 50% 50%;
+    transform: translate3d(0, calc(var(--ty0, 0px) * (1 - var(--e, 0))), 0)
+      scale(calc(var(--s0, 1) + (1 - var(--s0, 1)) * var(--e, 0)));
+  }
+
+  /* A case study can clip its stages to their slots (binu-styles.css); the
+     home page doesn't, so the live cover's 1px frame shows here too. */
+  .is-live .case-end-card :global(.ss-fit) { overflow: visible; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case-end.is-live { height: auto; }
+  }
+</style>

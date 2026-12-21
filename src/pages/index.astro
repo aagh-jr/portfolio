@@ -8,7 +8,7 @@ import BoardTile from "../components/lab/BoardTile.astro";
 import BubbleTile from "../components/lab/BubbleTile.astro";
 import PlannerTile from "../components/lab/PlannerTile.astro";
 import AboutPiles from "../components/AboutPiles.astro";
-import { ShotProduct } from "../components/previews/thumbs/ProductShot";
+import ProjectCover from "../components/ProjectCover.astro";
 
 const all = (await getCollection("projects")).sort(
   (a, b) => a.data.order - b.data.order,
@@ -59,32 +59,7 @@ const labFeature = all.find((p) => p.data.section === "lab");
                 class:list={["project", soon && "project--soon"]}
                 {...props}
               >
-                {p.data.coverComponent === "binu-product" ? (
-                <div class="cover cover--stage" data-summary={p.data.tagline} data-ss-fill>
-                  <ShotProduct client:visible />
-                </div>
-                ) : (
-                <div class="cover" data-summary={p.data.tagline}>
-                  <div
-                    class:list={["screen", p.data.variant === "cover" && "screen--cover"]}
-                    style={p.data.coverBg ? `background:${p.data.coverBg};` : undefined}
-                  >
-                    {p.data.variant === "cover" ? (
-                      <span class="screen-label" style={`color:${p.data.coverFg};`}>
-                        {p.data.coverLabel}
-                      </span>
-                    ) : (
-                      <img
-                        class:list={["screen-img", `screen-img--${p.data.coverFit}`]}
-                        src={p.data.coverImage}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    )}
-                  </div>
-                </div>
-                )}
+                <ProjectCover project={p} name={`cover-${p.id}`} />
 
                 <div class="details">
                   <div class="details-main">
@@ -410,10 +385,6 @@ const labFeature = all.find((p) => p.data.section === "lab");
     --muted: #a3a29a;
     --faint: rgba(163, 162, 154, 0.6);
   }
-  :global(:root[data-theme="dark"]) .cover {
-    border-color: #36352f;
-    background: #25241f;
-  }
 
   .sr-only {
     position: absolute;
@@ -656,70 +627,9 @@ const labFeature = all.find((p) => p.data.section === "lab");
   }
   .project--soon { cursor: default; }
 
-  /* Grey cover with the project "screen" centred in it. */
-  .cover {
-    aspect-ratio: 759 / 480; /* shorter than the 759 × 494 design */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border-radius: 9.6px;
-    border: 1px solid #ccd4d8;
-    background: rgba(229, 235, 238, 0.75);
-  }
-  /* A live stageshow cover (coverComponent): the stage fills the card and
-     sets its own height, so the phone layout isn't clipped to 759/480. */
-  .cover--stage {
-    display: block;
-    position: relative;
-    aspect-ratio: auto;
-    /* The frame is drawn on the stage itself, not this box: on a wide screen
-       the stage stops at 2x its design size and centres, and a grey box
-       around it would show as bands either side. */
-    border: none;
-    background: none;
-    overflow: visible;
-  }
-  .cover--stage :global(.ss-fit) { width: 100%; }
-  .cover--stage :global(.ss-stage) {
-    border-radius: 9.6px;
-    overflow: hidden;
-    box-shadow: 0 0 0 1px #ccd4d8;
-  }
-  .screen {
-    position: relative;
-    width: 60.1%;
-    aspect-ratio: 456.2 / 304.2;
-    overflow: hidden;
-    border-radius: 7.2px;
-    border: 2px solid var(--ink);
-    background: #fffafa;
-    box-shadow: 0 16.8px 38.4px -21.6px rgba(28, 28, 24, 0.45);
-  }
-  .screen--cover {
-    border: none;
-    box-shadow: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .screen-label {
-    font-size: 26px;
-    font-weight: 500;
-  }
-  .screen-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .screen-img--cover { object-fit: cover; }
-  .screen-img--contain {
-    inset: 12%;
-    width: 76%;
-    height: 76%;
-    object-fit: contain;
-  }
+  /* The cover itself (and its dark-mode look) is in ProjectCover.astro,
+     shared with the end of each case study. */
+
   /* With a mouse, the summary moves into the pointer: over a cover the
      arrow becomes a box holding it, wrapped to a fixed width and just tall
      enough for its lines, which pops in and follows the mouse
@@ -863,33 +773,19 @@ const labFeature = all.find((p) => p.data.section === "lab");
 </style>
 
 <script>
-  import { scrollToFirstProject } from "../scripts/workScroll";
+  import {
+    scrollToFirstProject,
+    scrollToProject,
+    syncWorkCarousel,
+    rememberCoverRest,
+    workCarousel,
+  } from "../scripts/workScroll";
   // ── Where the home page opens ──
   // At the top, on the paper, unless the visitor came from a case study's
   // "Back" link (it stores that project; see scripts/casestudy.ts), which
   // lands on the same project card, or from a nav pill on another page
   // (/#work etc.), which lands on that section.
   const RETURN_KEY = "homeScrollTo";
-  const HEADER_OFFSET = 88;
-
-  function scrollToProject(target: string) {
-    const card = document.querySelector<HTMLElement>(
-      `.work-list a.project[href="${target}"], .lab-grid a[href="${target}"]`,
-    );
-    if (!card) return;
-    const c = workCarousel();
-    const idx = c ? [...c.list.children].findIndex((s) => s.contains(card)) : -1;
-    if (c && idx >= 0) {
-      // In the carousel: the point in the pin's runway where this card rests
-      const pinTop = c.pin.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: pinTop + (idx / (c.n - 1)) * c.run, behavior: "auto" });
-      return;
-    }
-    const top = card.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
-    // Jump (not smooth) so it feels like you never left that spot.
-    window.scrollTo({ top, behavior: "auto" });
-  }
-
   function placeScroll() {
     const project = sessionStorage.getItem(RETURN_KEY);
     sessionStorage.removeItem(RETURN_KEY);
@@ -1015,58 +911,22 @@ const labFeature = all.find((p) => p.data.section === "lab");
     });
   }
 
-  // ── Work carousel ──
-  // While .work-pin scrolls past, the cards slide left (--shift = slides
-  // moved). The runway per move is one step (card + gap) of scroll, where
-  // the cards move pixel for pixel with the page, plus a dwell, split half
-  // before and half after, where the card holds still. Off (plain list) on
-  // phones and with reduced motion, matching the CSS.
-  const CAROUSEL = "(min-width: 641px) and (prefers-reduced-motion: no-preference)";
-  function workCarousel() {
-    const pin = document.querySelector<HTMLElement>(".work-pin");
-    const list = pin?.querySelector<HTMLElement>(".work-list");
-    const n = list?.children.length ?? 0;
-    if (!pin || !list || n < 2 || !window.matchMedia(CAROUSEL).matches) return null;
-    const kids = list.children as HTMLCollectionOf<HTMLElement>;
-    const step = kids[1].offsetLeft - kids[0].offsetLeft; // card + gap, px
-    const run = pin.offsetHeight - window.innerHeight;
-    const per = run / (n - 1); // runway per move
-    const half = Math.max(0, per - step) / 2; // half the dwell
-    // runway y (0..run) -> slides moved
-    const shiftAt = (y: number) => {
-      const i = Math.min(Math.floor(y / per), n - 2);
-      return i + Math.min(1, Math.max(0, (y - i * per - half) / step));
-    };
-    // slides moved -> runway y; at a whole slide, the end of the dwell the
-    // direction of travel reaches first
-    const yAt = (shift: number, forward: boolean) => {
-      let i = Math.min(Math.floor(shift), n - 2);
-      let u = shift - i;
-      if (u === 0 && forward && i > 0) { i -= 1; u = 1; }
-      return i * per + half + u * step;
-    };
-    return { pin, list, n, run, step, shiftAt, yAt };
-  }
+  // ── Work carousel ── (geometry: workCarousel in scripts/workScroll.ts)
   function initWorkCarousel() {
-    const update = () => {
-      const c = workCarousel();
-      const list = document.querySelector<HTMLElement>(".work-list");
-      if (!c) {
-        list?.style.removeProperty("--shift");
-        list?.querySelectorAll<HTMLElement>(".slide").forEach((el) => el.style.removeProperty("--seen"));
-        return;
-      }
-      const y = Math.min(c.run, Math.max(0, -c.pin.getBoundingClientRect().top));
-      const shift = c.shiftAt(y);
-      c.list.style.setProperty("--shift", String(shift));
-      // 1 for the card in the middle, falling to 0 a slide away
-      Array.from(c.list.children as HTMLCollectionOf<HTMLElement>).forEach((el, k) =>
-        el.style.setProperty("--seen", String(Math.max(0, 1 - Math.abs(shift - k)))),
-      );
-    };
+    const update = () => syncWorkCarousel();
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
+
+    // Note where each card's cover rests, for the end of its case study to
+    // shrink back into (rememberCoverRest). Taken again on resize and as a
+    // card is opened, once any live cover has drawn at its real size.
+    rememberCoverRest();
+    window.addEventListener("resize", rememberCoverRest);
+    document.querySelectorAll<HTMLElement>(".work-list a.project").forEach((a) => {
+      a.addEventListener("pointerdown", rememberCoverRest);
+      a.addEventListener("click", rememberCoverRest);
+    });
 
     // Sideways scrolling (a trackpad swipe, shift + wheel): the cards follow
     // the fingers pixel for pixel, the same rate a vertical scroll moves them,
