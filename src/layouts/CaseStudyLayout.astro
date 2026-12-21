@@ -1,7 +1,10 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import { getCollection } from "astro:content";
+import CaseEnd from "../components/CaseEnd.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import ThemeInit from "../components/ThemeInit.astro";
+import DotCursor from "../components/DotCursor.astro";
 import "../styles/fonts.css";
 
 export interface Props {
@@ -20,6 +23,13 @@ const {
   image = "/uploads/ea-cover.png",
   styles,
 } = Astro.props;
+
+// The case study's own card in Work, if it has one: its cover closes the page
+// and shrinks back into that card (CaseEnd).
+const path = Astro.url.pathname.replace(/\/$/, "");
+const workCard = (await getCollection("projects")).find(
+  (p) => p.data.section === "work" && p.data.status === "live" && p.data.href === path,
+);
 
 const canonicalURL = new URL(canonical ?? Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
@@ -77,12 +87,16 @@ const ogImage = new URL(image, Astro.site);
   </head>
   <body>
     <SiteHeader />
+    <DotCursor />
     <slot />
+    {workCard && <CaseEnd project={workCard} />}
     <script>
       import { setupReveals } from "../scripts/reveal";
       import { setupCaseStudy } from "../scripts/casestudy";
+      import { setupCaseEnd } from "../scripts/caseEnd";
       setupReveals();
       setupCaseStudy();
+      setupCaseEnd();
     </script>
   </body>
 </html>
