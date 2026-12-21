@@ -16,40 +16,47 @@ export interface Props {
 const { project: p, name } = Astro.props;
 ---
 
-{
-  p.data.coverComponent === "binu-product" ? (
-    <div class="cover cover--stage" data-summary={p.data.tagline} data-ss-fill>
-      {name ? (
-        <ShotProduct client:visible transition:persist={`${name}-stage`} />
-      ) : (
-        <ShotProduct client:visible />
-      )}
-    </div>
-  ) : (
-    <div class="cover" data-summary={p.data.tagline}>
-      <div
-        class:list={["screen", p.data.variant === "cover" && "screen--cover"]}
-        style={p.data.coverBg ? `background:${p.data.coverBg};` : undefined}
-      >
-        {p.data.variant === "cover" ? (
-          <span class="screen-label" style={`color:${p.data.coverFg};`}>
-            {p.data.coverLabel}
-          </span>
+<div class="cover-frame">
+  {
+    p.data.coverComponent === "binu-product" ? (
+      <div class="cover cover--stage" data-summary={p.data.tagline} data-ss-fill>
+        {name ? (
+          <ShotProduct client:visible transition:persist={`${name}-stage`} />
         ) : (
-          <img
-            class:list={["screen-img", `screen-img--${p.data.coverFit}`]}
-            src={p.data.coverImage}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
+          <ShotProduct client:visible />
         )}
       </div>
-    </div>
-  )
-}
+    ) : (
+      <div class="cover" data-summary={p.data.tagline}>
+        <div
+          class:list={["screen", p.data.variant === "cover" && "screen--cover"]}
+          style={p.data.coverBg ? `background:${p.data.coverBg};` : undefined}
+        >
+          {p.data.variant === "cover" ? (
+            <span class="screen-label" style={`color:${p.data.coverFg};`}>
+              {p.data.coverLabel}
+            </span>
+          ) : (
+            <img
+              class:list={["screen-img", `screen-img--${p.data.coverFit}`]}
+              src={p.data.coverImage}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+        </div>
+      </div>
+    )
+  }
+</div>
 
 <style>
+  /* The card's width, for the phone-width shape below */
+  .cover-frame {
+    container-type: inline-size;
+  }
+
   /* Grey cover with the project "screen" centred in it. */
   .cover {
     aspect-ratio: 759 / 480; /* shorter than the 759 × 494 design */
@@ -83,6 +90,12 @@ const { project: p, name } = Astro.props;
     border-radius: 9.6px;
     overflow: hidden;
     box-shadow: 0 0 0 1px #ccd4d8;
+  }
+  /* Under 560px wide, Binu's live cover switches to its phone design, which
+     is 358 × 300 (ProductShot's compact). The other covers take the same
+     shape there, so the cards still match on phones. */
+  @container (max-width: 559.98px) {
+    .cover:not(.cover--stage) { aspect-ratio: 358 / 300; }
   }
   .screen {
     position: relative;
