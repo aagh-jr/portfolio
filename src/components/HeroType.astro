@@ -1,0 +1,181 @@
+---
+// The home page's introduction as plain words on the page, typed out when
+// the visitor arrives (HERO = "type" in index.astro; "paper" brings back the
+// letter on its sheet). "Abel Angel" and "product builder" are set in
+// bianzhidai Pearl, whose dots sit on a grid of 1/10 of the font size, so
+// its sizes here are multiples of 5px: whole device pixels per dot on
+// high-density (2x) screens.
+//
+// All the words are laid out from the start and only revealed by the typing,
+// so no line rewraps or moves as it goes. Reduced motion, or no JS, simply
+// shows them. A click or key press skips to the end.
+---
+
+<div class="hero-type">
+  <p class="line" data-type>Hello World,</p>
+  <p class="line body" data-type>I’m a <span class="dots">product builder</span> who designs around people’s mental models.</p>
+  <p class="line body" data-type>Anyone can ship fast now, but fewer people stop to ask whether the thing should exist.</p>
+  <p class="line signoff" data-type>Sincerely,</p>
+  <p class="name dots" data-type>Abel Angel</p>
+</div>
+
+<!-- Hide the words before first paint, until the typing starts. If the
+     script below never loads, they come back on their own. -->
+<script is:inline>
+  (() => {
+    const el = document.querySelector(".hero-type");
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.classList.add("is-waiting");
+    setTimeout(() => {
+      if (!el.dataset.wired) el.classList.remove("is-waiting");
+    }, 5000);
+  })();
+</script>
+
+<style>
+  .hero-type {
+    /* the horses' ground line below is this wide too */
+    width: min(var(--card-w), 100%);
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    color: var(--ink-muted);
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  p { margin: 0; }
+  .line {
+    font-size: 18px;
+    line-height: 29px;
+    letter-spacing: -0.05em;
+  }
+  .body { margin-top: 16px; }
+  .signoff { margin-top: 24px; }
+
+  .dots {
+    font-family: "Bianzhidai Pearl", "SF Mono", ui-monospace, monospace;
+    font-size: 25px;
+    /* taller than the words around it; don't let it push the lines apart */
+    line-height: 1px;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  /* The same size as "product builder" */
+  .name {
+    margin-top: 12px;
+    line-height: 30px;
+  }
+
+  /* ── While typing ── */
+  .is-waiting [data-type] { opacity: 0; }
+  /* Not typed yet (added by the script, so outside Astro's scoping) */
+  .hero-type :global(.untyped) { opacity: 0; }
+  /* No width of its own, so the words around it don't shift */
+  .hero-type :global(.caret) {
+    border-left: 2px solid var(--ink);
+    margin-right: -2px;
+  }
+
+  @media (max-width: 480px) {
+    .line { font-size: 16px; line-height: 26px; }
+    .dots { font-size: 20px; }
+  }
+</style>
+
+<script>
+  // ms per letter, and the extra rest after punctuation and between lines
+  const LETTER = 22;
+  const REST: Record<string, number> = { ",": 110, ".": 180 };
+  const LINE_REST = 160;
+
+  function type(root: HTMLElement) {
+    // Each run of text is split in two, typed | untyped, and letters move
+    // from the second to the first. Untyped words keep their place.
+    const steps: { run: { typed: Text; rest: HTMLElement; text: string }; n: number; at: number }[] = [];
+    let at = 0;
+    for (const line of root.querySelectorAll<HTMLElement>("[data-type]")) {
+      const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+      const texts: Text[] = [];
+      while (walker.nextNode()) texts.push(walker.currentNode as Text);
+      for (const typed of texts) {
+        const text = typed.data;
+        const rest = document.createElement("span");
+        rest.className = "untyped";
+        rest.textContent = text;
+        typed.data = "";
+        typed.after(rest);
+        const run = { typed, rest, text };
+        for (let n = 1; n <= text.length; n++) {
+          steps.push({ run, n, at });
+          at += LETTER + (REST[text[n - 1]] ?? 0);
+        }
+      }
+      at += LINE_REST;
+    }
+
+    const caret = document.createElement("span");
+    caret.className = "caret";
+    let i = 0;
+    let skipped = false;
+    const skip = () => (skipped = true);
+    window.addEventListener("pointerdown", skip, { once: true });
+    window.addEventListener("keydown", skip, { once: true });
+
+    const finish = () => {
+      window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("keydown", skip);
+      caret.remove();
+      // Back to the plain markup
+      for (const { run } of steps) {
+        run.typed.data = run.text;
+        run.rest.remove();
+      }
+      root.classList.add("is-done");
+      // Brings in the horses and the "Projects" link (see index.astro)
+      document.dispatchEvent(new Event("paper:landed"));
+    };
+
+    root.classList.remove("is-waiting");
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      if (!root.isConnected) return;
+      let last;
+      while (i < steps.length && (skipped || steps[i].at <= now - t0)) {
+        last = steps[i++];
+        last.run.typed.data = last.run.text.slice(0, last.n);
+        last.run.rest.textContent = last.run.text.slice(last.n);
+      }
+      if (last) last.run.typed.after(caret);
+      if (i < steps.length) requestAnimationFrame(tick);
+      else finish();
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function init() {
+    const root = document.querySelector<HTMLElement>(".hero-type");
+    if (!root || root.dataset.wired) return;
+    root.dataset.wired = "true";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("is-done");
+      document.dispatchEvent(new Event("paper:landed"));
+      return;
+    }
+    root.classList.add("is-waiting");
+    // The dotted font first (or a second at most), so its words don't
+    // change width under the caret
+    const font = Promise.race([
+      document.fonts.load('25px "Bianzhidai Pearl"').catch(() => {}),
+      new Promise((r) => setTimeout(r, 1000)),
+    ]);
+    // Typed once the hero is on screen: a visitor who comes back to a
+    // project card sees it when they scroll up
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      font.then(() => type(root));
+    });
+    io.observe(root.closest(".hero") ?? root);
+  }
+
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>
