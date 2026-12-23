@@ -8,7 +8,7 @@ import BoardTile from "../components/lab/BoardTile.astro";
 import BubbleTile from "../components/lab/BubbleTile.astro";
 import PlannerTile from "../components/lab/PlannerTile.astro";
 import AboutPiles from "../components/AboutPiles.astro";
-import GallopHorses from "../components/GallopHorses.astro";
+import DotScene from "../components/DotScene.astro";
 import ProjectCover from "../components/ProjectCover.astro";
 
 const all = (await getCollection("projects")).sort(
@@ -34,7 +34,7 @@ const labFeature = all.find((p) => p.data.section === "lab");
       <div class="hero-page">
         <div class="hero-main"><div id="slot" aria-hidden="true"></div></div>
         <!-- Dotted horses galloping in stop motion under the letter -->
-        <GallopHorses />
+        <DotScene variant="hero" />
         <a class="see-more" href="#work">See my work ↓</a>
       </div>
     </section>
@@ -84,6 +84,13 @@ const labFeature = all.find((p) => p.data.section === "lab");
       </div>
     </section>
 
+    <!-- A dotted scene above each section after Work, as a cue that a new
+         one is coming (DotScene.astro). Horses for now; set animal="..."
+         on one to swap it once more animals are drawn (dotAnimals/). -->
+    <DotScene
+      animal="horse"
+      herd={[{ phase: 1, lift: 0.5 }, { phase: 3, lift: 0 }, { phase: 0, lift: 1.5 }]}
+    />
     <section class="stack" id="lab" aria-label="Lab">
       <!-- The Lab: smaller, non-case-study work in a bento grid (4 columns
            by 6 rows on desktop, 2 columns on phones). Each tile is its own
@@ -112,10 +119,18 @@ const labFeature = all.find((p) => p.data.section === "lab");
 
     <!-- About: two piles of cards, peeled off as the page
          scrolls (see AboutPiles) -->
+    <DotScene
+      animal="horse"
+      herd={[{ phase: 2, lift: 0 }, { phase: 0, lift: 1 }, { phase: 3, lift: 0.5 }]}
+    />
     <section class="about" id="about" aria-label="About">
       <AboutPiles />
     </section>
 
+    <DotScene
+      animal="horse"
+      herd={[{ phase: 3, lift: 1 }, { phase: 1, lift: 0 }, { phase: 2, lift: 1.5 }]}
+    />
     <section class="stack" id="resume" aria-label="Resume">
       <!-- The resume as a sheet of paper; it opens the PDF (public/resume.pdf,
            the public copy: no phone number). -->
