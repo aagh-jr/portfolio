@@ -5,22 +5,19 @@
  * The box it shrinks into is the one the home page noted for this window
  * size (rememberCoverRest in workScroll.ts). If there's none (the visitor
  * came straight to the case study, or resized), it's worked out from the
- * carousel's CSS. Re-initialised on every View Transitions navigation.
+ * home page's layout. Re-initialised on every View Transitions navigation.
  */
 import { navigate } from "astro:transitions/client";
 import {
-  CAROUSEL,
   COVER_REST_KEY,
   HEADER_OFFSET,
   scrollToProject,
-  syncWorkCarousel,
   type CoverRest,
 } from "./workScroll";
 
 const RETURN_KEY = "homeScrollTo"; // read by the home page (index.astro)
 const RUN = 1.2; // screens of scroll for the shrink
 const SETTLE = 0.85; // the shrink is done by here; the rest holds still
-const DETAILS = 32; // the line of details under a card (4px + one 28px line)
 
 let cleanup: (() => void) | null = null;
 
@@ -39,21 +36,12 @@ function target(href: string, aspect: number) {
   } catch {
     /* fall through to the math */
   }
-  if (window.matchMedia(CAROUSEL).matches) {
-    // .work-pin's --card, centred, the slide (cover + details) centred in the
-    // pinned screen and lifted 4vh (index.astro)
-    const width = Math.min(760, 0.58 * vw, ((vh - 220) * 759) / 480);
-    const height = width * aspect;
-    return {
-      left: (vw - width) / 2,
-      top: (vh - (height + DETAILS)) / 2 - 0.04 * vh,
-      width,
-      height,
-    };
-  }
-  // Phones: the plain list, the card HEADER_OFFSET below the top, 24px sides
-  const width = vw - 48;
-  return { left: 24, top: HEADER_OFFSET, width, height: width * aspect };
+  // Mirrors --card-w, .work-list and .project in index.astro
+  const side = vw <= 640 ? 24 : 40;
+  const list = Math.min(vw - 2 * side, 1520);
+  const width = Math.min(545, list);
+  // The cover is the top of its card
+  return { left: (vw - width) / 2, top: HEADER_OFFSET, width, height: width * aspect };
 }
 
 function init() {
@@ -112,7 +100,9 @@ function init() {
     const atBottom =
       window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
     if (p < 0.9) armed = true;
-    if (armed && p >= 1 && atBottom) leave();
+    // Not p >= 1: page heights have fractions of a pixel, scrolling may not,
+    // so the very bottom can stop at 0.9996
+    if (armed && p > 0.99 && atBottom) leave();
   };
 
   // At the bottom: the cover sits exactly where its card does on the home
@@ -129,7 +119,6 @@ function init() {
     const land = () => {
       if (location.pathname !== "/") return;
       scrollToProject(href, "instant");
-      syncWorkCarousel();
       const homeCover = document.querySelector<HTMLElement>(
         `.work-list a.project[href="${href}"] .cover`,
       );

@@ -86,16 +86,24 @@ const { project: p, name } = Astro.props;
     overflow: visible;
   }
   .cover--stage :global(.ss-fit) { width: 100%; }
+  /* Before it hydrates, the stage stands at its unscaled height. Hold the
+     shape it will settle at, or the page below jumps up when it wakes and
+     the nav's links land short. */
+  .cover--stage:has(> :global(astro-island[ssr])) {
+    aspect-ratio: 759 / 480;
+    overflow: hidden;
+  }
   .cover--stage :global(.ss-stage) {
     border-radius: 9.6px;
     overflow: hidden;
     box-shadow: 0 0 0 1px #ccd4d8;
   }
-  /* Under 560px wide, Binu's live cover switches to its phone design, which
+  /* Under 520px wide, Binu's live cover switches to its phone design, which
      is 358 × 300 (ProductShot's compact). The other covers take the same
      shape there, so the cards still match on phones. */
-  @container (max-width: 559.98px) {
+  @container (max-width: 519.98px) {
     .cover:not(.cover--stage) { aspect-ratio: 358 / 300; }
+    .cover--stage:has(> :global(astro-island[ssr])) { aspect-ratio: 358 / 300; }
   }
   .screen {
     position: relative;

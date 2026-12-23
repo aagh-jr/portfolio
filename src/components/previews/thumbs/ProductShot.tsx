@@ -10,7 +10,7 @@
 // foot (fade crop) instead of cutting the next card. Poster = rest. On hover one
 // thing happens: the page scrolls under the sticky nav to the
 // evidence-by-claim table.
-// compact 358 × 168: the page's own layout below md at 560 wide, at 0.6,
+// compact 358 × 168: the page's own layout (cover under 520 wide), at 0.6,
 // opening on the name (one line), the brand and the bento's first row; the address shortened so
 // no real words are cut. Still on touch: no hover.
 
@@ -37,7 +37,7 @@ export function ShotProduct() {
     <Stage<S>
       width={759}
       height={480}
-      compact={{ below: 560, width: 358, height: 300 }}
+      compact={{ below: 520, width: 358, height: 300 }}
       initial={{ down: false }}
       poster={{ down: false }}
       script={script}

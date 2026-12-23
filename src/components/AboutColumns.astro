@@ -1,0 +1,248 @@
+---
+// The About section (ABOUT = "columns" in index.astro; "piles" brings back the
+// cards): three columns, the middle one as wide as the Work section's covers
+// above, so the text sits right under them.
+
+const about = [
+  "I’m a San Jose native and a first gen college graduate from UC San Diego. As a kid I was both a tech nerd and a crafty kid. I grew up in the golden age of YouTube, and my feed was filled with iJustine tech reviews alongside art, DIY and craft videos. To this day I credit those spaces with shaping who I am.",
+  "What I enjoy most is researching, designing and building for people who may not realize technology can solve their problems. Whether a product is sold to a company or to a single person, someone ends up using it every day, and that person is who I design for. Most of the time they aren’t experts, so the part I enjoy most is taking something complex and making it make sense to them.",
+  "My goal is to make people as in love with tech as I was as a kid. I’m now looking to support teams that build user-facing products, services and tools, whether in product management, user experience or the growing design engineering space.",
+];
+
+const facts = [
+  ["Name", "Abel Angel"],
+  ["Surname", "Gonzalez Hernandez"],
+  ["Age", "23"],
+  ["Hometown", "San Jose, California"],
+];
+
+// Only what's in regular use, not everything ever tried. Icons: public/tools
+const tools = [
+  ["Figma", "figma"],
+  ["Claude", "claude-mark"],
+  ["Claude Code", "claude-code-crab"],
+  ["Codex", "codex"],
+  ["GitHub", "github"],
+  ["Supabase", "supabase"],
+  ["Vercel", "vercel"],
+];
+
+const jobs = [
+  {
+    org: "Apple",
+    roles: [
+      { title: "Data Collection Moderator", when: "November 2026 – Present" },
+      { title: "Study Coordinator", when: "December 2025 – April 2026" },
+    ],
+  },
+  {
+    org: "National Park Service",
+    roles: [{ title: "Science Education Intern", when: "September 2023 – June 2025" }],
+  },
+];
+---
+
+<div class="about-columns">
+  <div class="who">
+    <!-- 1050x1400 once the browser applies the file's own rotation -->
+    <img src="/uploads/abel-portrait.jpg" width="1050" height="1400" alt="Abel Angel" loading="lazy" decoding="async" />
+    <dl>
+      {
+        facts.map(([label, value]) => (
+          <div>
+            <dt>{label}:</dt> <dd>{value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+
+  <div class="story">
+    <h3 class="title">About Me</h3>
+    {about.map((t) => <p>{t}</p>)}
+  </div>
+
+  <div class="history">
+    <div>
+      <h3 class="title">Education</h3>
+      <div class="row">
+        <h4>University of California, San Diego</h4>
+        <span class="when">December ’25</span>
+      </div>
+    </div>
+    <div>
+      <h3 class="title">Experience</h3>
+      {
+        jobs.map((j) => (
+          <div class="job">
+            <h4>{j.org}</h4>
+            <ul>
+              {j.roles.map((r) => (
+                <li class="row">
+                  <span>{r.title}</span>
+                  <span class="when">{r.when}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+    <div>
+      <h3 class="title">Tools and AI Stack</h3>
+      <ul class="tools">
+        {
+          tools.map(([name, icon]) => (
+            <li>
+              <span class="app">
+                <img src={`/tools/${icon}.svg`} width="26" height="26" alt="" loading="lazy" decoding="async" />
+              </span>
+              {name}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* The middle column lines up with the covers and the horses' ground */
+  .about-columns {
+    width: min(var(--grid), 1520px);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(0, var(--card-w)) minmax(220px, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  h3, h4, p, dl, dd, ul {
+    margin: 0;
+    padding: 0;
+  }
+  /* As .project-title */
+  .title {
+    margin-bottom: 16px;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 32px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  /* ── Photo and facts ── */
+  .who img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+  dl {
+    margin-top: 16px;
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 15px;
+    line-height: 26px;
+    letter-spacing: -0.05em;
+    color: var(--ink);
+  }
+  /* In a narrow column a long value wraps under itself, not under its label */
+  dl > div {
+    display: flex;
+    gap: 1ch;
+  }
+  dt { color: var(--muted); }
+
+  /* ── The text, set like a newspaper column: justified, no space between
+     paragraphs, each new one marked by its indent ── */
+  .story p {
+    font-size: 17px;
+    line-height: 27px;
+    color: var(--ink);
+    text-align: justify;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    text-wrap: pretty;
+  }
+  .story p + p { text-indent: 1.5em; }
+
+  /* ── Tools: app icons, four to a row in the third column at 1440 ── */
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+    gap: 16px 8px;
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  /* White in dark mode too: GitHub's and Vercel's marks are black */
+  .app {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+    border: 1px solid #ccd4d8;
+    border-radius: 11px;
+    background: #fff;
+  }
+  .app img {
+    display: block;
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+  }
+  /* Codex's file has its own padding around the mark */
+  .app img[src*="codex"] {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* ── Education and experience ── */
+  .history {
+    display: grid;
+    gap: 48px;
+    /* 14px so each role and its dates fit on one line at 1440 */
+    font-size: 14px;
+    line-height: 24px;
+    color: var(--muted);
+  }
+  h4 {
+    font-size: inherit;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  ul { list-style: none; }
+  .job + .job { margin-top: 24px; }
+  .job li { margin-top: 4px; }
+  /* What on the left (it may wrap), when on the right edge (it never does).
+     Where the column can't hold a word and the dates side by side (about
+     1000 to 1200px wide), the dates drop to their own line. */
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 12px;
+  }
+  .row > :first-child { flex: 1 1 0; }
+  /* The university's long name takes the whole line before it takes three */
+  .row > h4:first-child { flex-basis: 10em; }
+  .when {
+    flex: none;
+    margin-left: auto;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Too narrow for three: one centered column */
+  @media (max-width: 999px) {
+    .about-columns {
+      grid-template-columns: minmax(0, var(--card-w));
+      justify-content: center;
+      gap: 64px;
+    }
+    .who { max-width: 328px; }
+  }
+</style>

@@ -3,11 +3,12 @@
 // one flips through its animal's traced frames (dotAnimals/) at --fps, with
 // no tweening between them, so it reads like the plate the horses came from
 // brought to life rather than smooth animation. Each animal starts on a
-// different frame so the herd isn't in lockstep.
+// different frame so the herd isn't in lockstep. The herd shares one ground: a
+// dotted line as wide as the letter, just under their feet.
 //
 // Two places use it on the home page:
-// - variant "hero": under the letter, above "See my work". Waits for the
-//   letter to land and hides on short screens, which need the room.
+// - variant "hero": under the letter, above the "Projects" link. Waits for
+//   the letter to land and hides on short screens, which need the room.
 // - variant "section": above each section after Work, as a cue that a new
 //   one is coming. Fades in as it scrolls up into view.
 //
@@ -20,9 +21,6 @@ import { ANIMALS, nextSceneId, type AnimalName } from "./dotAnimals";
 interface Member {
   /** the frame this one starts on */
   phase: number;
-  /** how far it sits above the row's baseline, in grid steps, so the herd
-      doesn't stand on one ruled line */
-  lift: number;
 }
 
 interface Props {
@@ -34,9 +32,9 @@ interface Props {
 const {
   animal = "horse",
   herd = [
-    { phase: 0, lift: 0 },
-    { phase: 2, lift: 1.5 },
-    { phase: 1, lift: 0.5 },
+    { phase: 0 },
+    { phase: 2 },
+    { phase: 1 },
   ],
   variant = "section",
 } = Astro.props;
@@ -71,11 +69,10 @@ const mod = (a: number) => ((a % N) + N) % N;
     </defs>
   </svg>
   {
-    herd.map(({ phase, lift }) => (
+    herd.map(({ phase }) => (
       <svg
         class="dot-scene-animal"
         viewBox={`0 0 ${cols} ${rows}`}
-        style={`--lift:${lift};`}
         focusable="false"
       >
         {framePaths.map((_, i) => (
@@ -97,12 +94,28 @@ const mod = (a: number) => ((a % N) + N) % N;
     --frame: calc(1s / var(--fps));
     /* one animal's width; one grid step is 1 / --cols of it */
     --w: clamp(78px, 8vw, 108px);
+    position: relative;
+    /* as wide as the letter (--card-w, index.astro) */
+    width: min(var(--card-w), 100%);
+    /* A small gap between the lowest hoof and the ground (1.5 grid steps),
+       plus the line's own height */
+    padding-bottom: calc(var(--w) / var(--cols) * 1.5 + 3px);
     display: flex;
     align-items: flex-end;
     justify-content: center;
     gap: clamp(14px, 2.4vw, 28px);
     color: var(--ink-nav);
     pointer-events: none;
+  }
+  /* The ground: the case studies' dotted divider */
+  .dot-scene::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: radial-gradient(circle, currentColor 1px, transparent 1.4px) 0 0 / 6px 3px round no-repeat;
   }
   .dot-scene-defs {
     position: absolute;
@@ -115,7 +128,6 @@ const mod = (a: number) => ((a % N) + N) % N;
     width: var(--w);
     height: auto;
     overflow: visible;
-    margin-bottom: calc(var(--lift) * var(--w) / var(--cols));
     fill: none;
     stroke: currentColor;
     stroke-width: 0.72;
@@ -138,8 +150,8 @@ const mod = (a: number) => ((a % N) + N) % N;
 
   /* ── Hero: under the letter ── */
   .dot-scene--hero {
-    margin: 4px 0 18px;
-    /* Waits for the letter to land, like "See my work" */
+    margin: 4px 0 0;
+    /* Waits for the letter to land, like the "Projects" link */
     opacity: 0;
     transition: opacity 0.6s ease;
   }
@@ -157,7 +169,8 @@ const mod = (a: number) => ((a % N) + N) % N;
      (.stack's scroll-margin-top), so jumping to a section from the nav
      leaves its scene just off screen rather than half under the header. */
   .dot-scene--section {
-    padding: 0 16px 96px;
+    max-width: calc(100% - 32px);
+    margin: 0 auto 96px;
   }
   /* Fades in as it scrolls up into view, where the browser can tie an
      animation to scrolling; elsewhere it's simply there. */

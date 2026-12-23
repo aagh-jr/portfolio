@@ -69,8 +69,17 @@ import PaperFan from "./PaperFan.tsx";
     .paper-fan :global(.pf-stage) {
       --px: 58%;
       --py: 79%;
-      --h: 62cqh;
-      --w: 20cqh;
+      /* no taller than the cell is wide enough to fan it open */
+      --h: min(62cqh, 105cqw);
+      --w: calc(var(--h) * 0.32);
+    }
+  }
+  /* Tall, narrow cells (the Lab's side columns on small laptops): centered, so the front
+     swatch stays inside the right edge */
+  @container (max-aspect-ratio: 0.8) {
+    .paper-fan :global(.pf-stage) {
+      --px: 49%;
+      --h: min(62cqh, 92cqw);
     }
   }
 

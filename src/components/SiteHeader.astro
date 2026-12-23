@@ -27,7 +27,7 @@ const lightOnly = path.startsWith("/projects");
 const ICONS = true;
 // Which bar:
 //   "plain" (in use): one bar along the top, the four section links in one
-//     part split by thin rules, bridged to Contact; a dotted icon left of
+//     part, bridged to Contact; a dotted icon left of
 //     each label (dotIcons.ts), not the Lucide ones below.
 //   "top": every link its own part, Lucide icon over label, along the top.
 //   "side": the same parts as circles in a column down the left edge.
@@ -306,8 +306,8 @@ const navLinks: { label: string; section: string; current: boolean; dots: DotIco
   }
   .nav-label { white-space: nowrap; }
 
-  /* ── Plain variant (NAV = "plain"): the four links in one part, split by
-     thin rules, labels only; Contact bridged on in its outlined capsule ── */
+  /* ── Plain variant (NAV = "plain"): the four links in one part,
+     labels only; Contact bridged on in its outlined capsule ── */
   .nav-bar--plain { --h: 48px; }
   /* No bubble behind the plain bar: just the tabs and their rules */
   .nav-bar--plain { filter: none; }
@@ -350,16 +350,6 @@ const navLinks: { label: string; section: string; current: boolean; dots: DotIco
   }
   .nav-bar--plain .pill:first-child { padding-left: 18px; --mid: 2px; }
   .nav-bar--plain .pill:last-child { padding-right: 18px; --mid: -2px; }
-  .nav-bar--plain .pill + .pill::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    height: 22px;
-    margin-top: -11px;
-    width: 1px;
-    background: var(--bar-line);
-  }
   /* The light sits on the bar's own bottom rim, below the 5px inset */
   .nav-bar--plain .pill::after {
     left: calc(50% + var(--mid, 0px));
@@ -367,7 +357,7 @@ const navLinks: { label: string; section: string; current: boolean; dots: DotIco
     height: 28px;
   }
   .nav-bar--plain .pill:focus-visible { outline-offset: -4px; border-radius: 999px; }
-  /* The current tab gets the sliding dotted outline instead of the light */
+  /* The current tab gets the sliding dotted underline instead of the light */
   .nav-bar--plain .pill::after { display: none; }
   /* Drawn by scripts/navDots.ts, so styled globally */
   .site-nav :global(.nav-dots) {

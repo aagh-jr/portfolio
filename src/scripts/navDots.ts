@@ -1,6 +1,6 @@
 /**
- * Dotted nav outline: a rounded rectangle of round dots around the current
- * tab of the top nav (Work, Lab, About, Resume). When the current tab
+ * Dotted nav underline: a line of round dots under the current tab of the
+ * top nav (Work, Lab, About, Resume). When the current tab
  * changes it slides to the new one on a spring, stretching a little as it
  * moves, instead of disappearing and reappearing. With no current tab (the
  * home hero) it fades out where it is, and fades back in where it's needed.
@@ -14,18 +14,15 @@
  * the loop sleeps once the outline has settled. prefers-reduced-motion
  * snaps it into place.
  *
- * The dots sit on a square grid, like a pixel font: straight sides, and
- * each corner dot left out so the corner takes a single step in.
- *
  * The motion lives in createOutlineSim and outlineDots (no DOM), so they
  * can be stepped outside a browser.
  */
 
 /* ---------- Shape and feel (tweak here) ---------- */
 
-/** Space between the label and the outline's sides, in CSS px. */
+/** How far the underline's box reaches past the label each side, in CSS px. */
 const PAD_X = 10;
-/** Space between the outline and the bar's inner capsule, top and bottom. */
+/** How far the line sits above the bottom of the bar's inner capsule. */
 const INSET_Y = 0;
 /** Dot radius, and the grid spacing (stretched a touch to fit each box). */
 const DOT_R = 1.6;
@@ -143,22 +140,13 @@ export function createOutlineSim(start: OutlineState) {
   };
 }
 
-/** The dots round a box: grid points on its edge, spaced about PITCH apart,
- * with the 4 corner points left out, so each corner is one step: side,
- * down, side. */
+/** The dots of the underline: grid points along the box's bottom edge,
+ * spaced about PITCH apart, stopping one step short of each end. */
 export function outlineDots(box: Box): { x: number; y: number }[] {
   const cols = Math.max(4, Math.round(box.w / PITCH));
-  const rows = Math.max(4, Math.round(box.h / PITCH));
   const left = box.x - box.w / 2;
-  const top = box.y - box.h / 2;
-  const at = (i: number, j: number) => ({
-    x: left + (i * box.w) / cols,
-    y: top + (j * box.h) / rows,
-  });
-  const out: { x: number; y: number }[] = [];
-  for (let i = 1; i <= cols - 1; i++) out.push(at(i, 0), at(i, rows));
-  for (let j = 1; j <= rows - 1; j++) out.push(at(0, j), at(cols, j));
-  return out;
+  const y = box.y + box.h / 2;
+  return Array.from({ length: cols - 1 }, (_, i) => ({ x: left + ((i + 1) * box.w) / cols, y }));
 }
 
 /* ---------- Browser glue ---------- */
