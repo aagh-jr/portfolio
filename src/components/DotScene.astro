@@ -153,8 +153,11 @@ const mod = (a: number) => ((a % N) + N) % N;
   }
 
   /* ── Section: above each section after Work ── */
+  /* The space below clears the 88px the nav pills land a section at
+     (.stack's scroll-margin-top), so jumping to a section from the nav
+     leaves its scene just off screen rather than half under the header. */
   .dot-scene--section {
-    padding: 0 16px 56px;
+    padding: 0 16px 96px;
   }
   /* Fades in as it scrolls up into view, where the browser can tie an
      animation to scrolling; elsewhere it's simply there. */
@@ -170,8 +173,5 @@ const mod = (a: number) => ((a % N) + N) % N;
   @keyframes dot-scene-in {
     from { opacity: 0; }
     to { opacity: 1; }
-  }
-  @media (max-width: 640px) {
-    .dot-scene--section { padding-bottom: 40px; }
   }
 </style>
