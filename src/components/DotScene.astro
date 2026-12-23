@@ -12,15 +12,24 @@
 // - variant "section": above each section after Work, as a cue that a new
 //   one is coming. Fades in as it scrolls up into view.
 //
-// Swap the animal with the animal prop (see dotAnimals/index.ts for adding
-// one). Pure CSS: the frames are drawn once (as <path>s in a hidden <svg>)
+// Swap the animal with the animal prop, or give each member of the herd its
+// own (see dotAnimals/index.ts for adding one). Every animal keeps the
+// horse's dot spacing, so a wider grid makes a wider animal, not smaller dots. Pure CSS: the frames are drawn once (as <path>s in a hidden <svg>)
 // and each animal <use>s all of them, showing one at a time. Reduced motion
 // holds each animal on its starting frame.
-import { ANIMALS, nextSceneId, type AnimalName } from "./dotAnimals";
+import { ANIMALS, BASE_COLS, nextSceneId, type AnimalName } from "./dotAnimals";
 
 interface Member {
+  /** which animal this one is; defaults to the scene's animal */
+  animal?: AnimalName;
   /** the frame this one starts on */
   phase: number;
+  /** for animals in the air (birds): how far above the ground it flies, in
+      grid steps */
+  lift?: number;
+  /** seconds for one slow sway back and forth (birds riding the wind);
+      leave out for animals that stay put */
+  drift?: number;
 }
 
 interface Props {
@@ -39,51 +48,67 @@ const {
   variant = "section",
 } = Astro.props;
 
-const { cols, rows, frames } = ANIMALS[animal];
-const N = frames.length;
 const id = nextSceneId();
+const members = herd.map((m) => ({ ...m, animal: m.animal ?? animal }));
+const used = [...new Set(members.map((m) => m.animal))];
 
 // Each dot is a zero-length stroke with round caps, which keeps the markup
 // a fraction of the size of one <circle> per dot.
-const framePaths = frames.map((dots) =>
-  dots.map(([x, y]) => `M${x + 0.5} ${y + 0.5}h0`).join(""),
+const paths = Object.fromEntries(
+  used.map((name) => [
+    name,
+    ANIMALS[name].frames.map((dots) =>
+      dots.map(([x, y]) => `M${x + 0.5} ${y + 0.5}h0`).join(""),
+    ),
+  ]),
 );
 
 // Each frame is shown for one --frame in every N. The keyframes depend on
-// N, so they're written here for this animal's frame count.
-const anim = `dot-scene-frames-${N}`;
-const keyframes = `@keyframes ${anim}{0%{visibility:visible}${(100 / N).toFixed(4)}%,100%{visibility:hidden}}`;
-const mod = (a: number) => ((a % N) + N) % N;
+// N, so they're written here, once per frame count in this scene.
+const counts = [...new Set(used.map((name) => ANIMALS[name].frames.length))];
+const anim = (n: number) => `dot-scene-frames-${n}`;
+const keyframes = counts
+  .map((n) => `@keyframes ${anim(n)}{0%{visibility:visible}${(100 / n).toFixed(4)}%,100%{visibility:hidden}}`)
+  .join("");
+const mod = (a: number, n: number) => ((a % n) + n) % n;
 ---
 
 <div
   class:list={["dot-scene", `dot-scene--${variant}`]}
-  style={`--n:${N};--cols:${cols};--frames-anim:${anim};`}
-  data-animal={animal}
+  style={`--base-cols:${BASE_COLS};`}
+  data-animal={used.join(" ")}
   aria-hidden="true"
 >
   <style is:inline set:html={keyframes}></style>
   <svg class="dot-scene-defs" width="0" height="0" focusable="false">
     <defs>
-      {framePaths.map((d, i) => <path id={`${id}-f${i}`} d={d} />)}
+      {used.map((name) =>
+        paths[name].map((d, i) => <path id={`${id}-${name}-f${i}`} d={d} />),
+      )}
     </defs>
   </svg>
   {
-    herd.map(({ phase }) => (
-      <svg
-        class="dot-scene-animal"
-        viewBox={`0 0 ${cols} ${rows}`}
-        focusable="false"
-      >
-        {framePaths.map((_, i) => (
-          <use
-            href={`#${id}-f${i}`}
-            class:list={["dot-scene-frame", i === mod(phase) && "is-rest"]}
-            style={`--k:${mod(phase - i)};`}
-          />
-        ))}
-      </svg>
-    ))
+    members.map(({ animal: name, phase, lift = 0, drift }) => {
+      const { cols, rows } = ANIMALS[name];
+      const n = paths[name].length;
+      return (
+        <svg
+          class:list={["dot-scene-animal", drift && "dot-scene-animal--drift"]}
+          viewBox={`0 0 ${cols} ${rows}`}
+          style={`--cols:${cols};--n:${n};--frames-anim:${anim(n)};--lift:${lift};` +
+            (drift ? `--drift:${drift}s;--drift-k:${phase};` : "")}
+          focusable="false"
+        >
+          {paths[name].map((_, i) => (
+            <use
+              href={`#${id}-${name}-f${i}`}
+              class:list={["dot-scene-frame", i === mod(phase, n) && "is-rest"]}
+              style={`--k:${mod(phase - i, n)};`}
+            />
+          ))}
+        </svg>
+      );
+    })
   }
 </div>
 
@@ -92,14 +117,16 @@ const mod = (a: number) => ((a % N) + N) % N;
     /* frames per second; 8 keeps the jumps between poses visible */
     --fps: 8;
     --frame: calc(1s / var(--fps));
-    /* one animal's width; one grid step is 1 / --cols of it */
+    /* a horse's width; every animal keeps the horse's dot spacing, one
+       grid step (--step) being 1 / --base-cols of it */
     --w: clamp(78px, 8vw, 108px);
+    --step: calc(var(--w) / var(--base-cols));
     position: relative;
     /* as wide as the letter (--card-w, index.astro) */
     width: min(var(--card-w), 100%);
     /* A small gap between the lowest hoof and the ground (1.5 grid steps),
        plus the line's own height */
-    padding-bottom: calc(var(--w) / var(--cols) * 1.5 + 3px);
+    padding-bottom: calc(var(--step) * 1.5 + 3px);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -125,9 +152,10 @@ const mod = (a: number) => ((a % N) + N) % N;
   }
   .dot-scene-animal {
     display: block;
-    width: var(--w);
+    width: calc(var(--step) * var(--cols));
     height: auto;
     overflow: visible;
+    margin-bottom: calc(var(--lift) * var(--step));
     fill: none;
     stroke: currentColor;
     stroke-width: 0.72;
@@ -146,6 +174,17 @@ const mod = (a: number) => ((a % N) + N) % N;
       animation: var(--frames-anim) calc(var(--frame) * var(--n)) linear infinite;
       animation-delay: calc(var(--frame) * var(--k) * -1);
     }
+    /* Birds flying in place drift back and forth a little, as if riding
+       the wind; each starts at a different point of its sway. */
+    .dot-scene-animal--drift {
+      animation: dot-scene-drift var(--drift) ease-in-out infinite;
+      animation-delay: calc(var(--drift) * var(--drift-k) / -6);
+    }
+  }
+  @keyframes dot-scene-drift {
+    0%, 100% { translate: 0 0; }
+    30% { translate: calc(var(--step) * -3) calc(var(--step) * -1); }
+    65% { translate: calc(var(--step) * 2) calc(var(--step) * 1); }
   }
 
   /* ── Hero: under the letter ── */
