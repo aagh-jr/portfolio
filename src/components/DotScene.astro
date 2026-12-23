@@ -1,0 +1,177 @@
+---
+// A small herd of dot-matrix animals running in place, in stop motion: each
+// one flips through its animal's traced frames (dotAnimals/) at --fps, with
+// no tweening between them, so it reads like the plate the horses came from
+// brought to life rather than smooth animation. Each animal starts on a
+// different frame so the herd isn't in lockstep.
+//
+// Two places use it on the home page:
+// - variant "hero": under the letter, above "See my work". Waits for the
+//   letter to land and hides on short screens, which need the room.
+// - variant "section": above each section after Work, as a cue that a new
+//   one is coming. Fades in as it scrolls up into view.
+//
+// Swap the animal with the animal prop (see dotAnimals/index.ts for adding
+// one). Pure CSS: the frames are drawn once (as <path>s in a hidden <svg>)
+// and each animal <use>s all of them, showing one at a time. Reduced motion
+// holds each animal on its starting frame.
+import { ANIMALS, nextSceneId, type AnimalName } from "./dotAnimals";
+
+interface Member {
+  /** the frame this one starts on */
+  phase: number;
+  /** how far it sits above the row's baseline, in grid steps, so the herd
+      doesn't stand on one ruled line */
+  lift: number;
+}
+
+interface Props {
+  animal?: AnimalName;
+  herd?: Member[];
+  variant?: "hero" | "section";
+}
+
+const {
+  animal = "horse",
+  herd = [
+    { phase: 0, lift: 0 },
+    { phase: 2, lift: 1.5 },
+    { phase: 1, lift: 0.5 },
+  ],
+  variant = "section",
+} = Astro.props;
+
+const { cols, rows, frames } = ANIMALS[animal];
+const N = frames.length;
+const id = nextSceneId();
+
+// Each dot is a zero-length stroke with round caps, which keeps the markup
+// a fraction of the size of one <circle> per dot.
+const framePaths = frames.map((dots) =>
+  dots.map(([x, y]) => `M${x + 0.5} ${y + 0.5}h0`).join(""),
+);
+
+// Each frame is shown for one --frame in every N. The keyframes depend on
+// N, so they're written here for this animal's frame count.
+const anim = `dot-scene-frames-${N}`;
+const keyframes = `@keyframes ${anim}{0%{visibility:visible}${(100 / N).toFixed(4)}%,100%{visibility:hidden}}`;
+const mod = (a: number) => ((a % N) + N) % N;
+---
+
+<div
+  class:list={["dot-scene", `dot-scene--${variant}`]}
+  style={`--n:${N};--cols:${cols};--frames-anim:${anim};`}
+  data-animal={animal}
+  aria-hidden="true"
+>
+  <style is:inline set:html={keyframes}></style>
+  <svg class="dot-scene-defs" width="0" height="0" focusable="false">
+    <defs>
+      {framePaths.map((d, i) => <path id={`${id}-f${i}`} d={d} />)}
+    </defs>
+  </svg>
+  {
+    herd.map(({ phase, lift }) => (
+      <svg
+        class="dot-scene-animal"
+        viewBox={`0 0 ${cols} ${rows}`}
+        style={`--lift:${lift};`}
+        focusable="false"
+      >
+        {framePaths.map((_, i) => (
+          <use
+            href={`#${id}-f${i}`}
+            class:list={["dot-scene-frame", i === mod(phase) && "is-rest"]}
+            style={`--k:${mod(phase - i)};`}
+          />
+        ))}
+      </svg>
+    ))
+  }
+</div>
+
+<style>
+  .dot-scene {
+    /* frames per second; 8 keeps the jumps between poses visible */
+    --fps: 8;
+    --frame: calc(1s / var(--fps));
+    /* one animal's width; one grid step is 1 / --cols of it */
+    --w: clamp(78px, 8vw, 108px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(14px, 2.4vw, 28px);
+    color: var(--ink-nav);
+    pointer-events: none;
+  }
+  .dot-scene-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+  .dot-scene-animal {
+    display: block;
+    width: var(--w);
+    height: auto;
+    overflow: visible;
+    margin-bottom: calc(var(--lift) * var(--w) / var(--cols));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.72;
+    stroke-linecap: round;
+  }
+  .dot-scene-frame {
+    visibility: hidden;
+  }
+  .dot-scene-frame.is-rest {
+    visibility: visible;
+  }
+  /* Frame i of an animal on phase p comes up (p - i) mod N frames into the
+     cycle (--k), set as a head start through a negative delay. */
+  @media (prefers-reduced-motion: no-preference) {
+    .dot-scene-frame {
+      animation: var(--frames-anim) calc(var(--frame) * var(--n)) linear infinite;
+      animation-delay: calc(var(--frame) * var(--k) * -1);
+    }
+  }
+
+  /* ── Hero: under the letter ── */
+  .dot-scene--hero {
+    margin: 4px 0 18px;
+    /* Waits for the letter to land, like "See my work" */
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  :global(.is-landed) .dot-scene--hero {
+    opacity: 1;
+    transition-delay: 0.3s;
+  }
+  /* Short screens need the room for the letter */
+  @media (max-height: 620px) {
+    .dot-scene--hero { display: none; }
+  }
+
+  /* ── Section: above each section after Work ── */
+  .dot-scene--section {
+    padding: 0 16px 56px;
+  }
+  /* Fades in as it scrolls up into view, where the browser can tie an
+     animation to scrolling; elsewhere it's simply there. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .dot-scene--section {
+        animation: dot-scene-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
+  @keyframes dot-scene-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @media (max-width: 640px) {
+    .dot-scene--section { padding-bottom: 40px; }
+  }
+</style>
