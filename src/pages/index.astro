@@ -91,11 +91,13 @@ const ABOUT = "columns" as "columns" | "piles";
     </section>
 
     <!-- A dotted scene above each section after Work, as a cue that a new
-         one is coming (DotScene.astro). Horses for now; set animal="..."
-         on one to swap it once more animals are drawn (dotAnimals/). -->
+         one is coming (DotScene.astro). Each member can be its own animal
+         (dotAnimals/). Above the Lab: a greyhound and a deer running. -->
     <DotScene
-      animal="horse"
-      herd={[{ phase: 1 }, { phase: 3 }, { phase: 0 }]}
+      herd={[
+        { animal: "greyhound", phase: 0 },
+        { animal: "deer", phase: 3 },
+      ]}
     />
     <section class="stack" id="lab" aria-label="Lab">
       <!-- The Lab: smaller, non-case-study work in three columns of two
@@ -134,9 +136,15 @@ const ABOUT = "columns" as "columns" | "piles";
       {ABOUT === "piles" ? <AboutPiles /> : <AboutColumns />}
     </section>
 
+    <!-- Above the Resume: a few birds flying in place, drifting back and
+         forth a little as if riding the wind. -->
     <DotScene
-      animal="horse"
-      herd={[{ phase: 3 }, { phase: 1 }, { phase: 2 }]}
+      animal="bird"
+      herd={[
+        { phase: 0, lift: 4, drift: 5.2 },
+        { phase: 2, lift: 8, drift: 6.4 },
+        { phase: 4, lift: 2, drift: 4.6 },
+      ]}
     />
     <section class="stack" id="resume" aria-label="Resume">
       <!-- The resume as a sheet of paper; it opens the PDF (public/resume.pdf,
