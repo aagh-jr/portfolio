@@ -14,6 +14,9 @@
 @import "@fontsource/open-sans/700.css";
 @import "@fontsource/open-sans/800.css";
 
+/* Courier Prime — the home page's typewritten message. */
+@import "@fontsource/courier-prime/400.css";
+
 /* Geist Mono —  the home page's "See my work". */
 @import "@fontsource/geist-mono/400.css";
 @import "@fontsource/geist-mono/500.css";
