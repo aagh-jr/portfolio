@@ -1,10 +1,14 @@
 ---
 // The home page's introduction as plain words on the page, typed out when
 // the visitor arrives (HERO = "type" in index.astro; "paper" brings back the
-// letter on its sheet). "Abel Angel" and "product builder" are set in
-// bianzhidai Pearl, whose dots sit on a grid of 1/10 of the font size, so
-// its sizes here are multiples of 5px: whole device pixels per dot on
-// high-density (2x) screens.
+// letter on its sheet). Set in Courier Prime like a typewritten letter, with
+// "Abel Angel" and "product builder" in bianzhidai Pearl, sized so its
+// letters stand as tall as the typewriter's.
+//
+// The lines are broken by hand (.ln) so both edges run even: .fit lines
+// stretch to the full measure, and .loose spreads the shortest one's letters
+// a little too, so its word gaps don't open up. If the words change, pick the
+// breaks again. Only the narrowest phones (under 350px) wrap on their own.
 //
 // All the words are laid out from the start and only revealed by the typing,
 // so no line rewraps or moves as it goes. Reduced motion, or no JS, simply
@@ -13,11 +17,25 @@
 
 <div class="hero-type">
   <p class="line" data-type>Hello World,</p>
-  <p class="line body" data-type>I’m a <span class="dots">product builder</span> who designs around people’s mental models.</p>
-  <p class="line body" data-type>Anyone can ship fast now, but fewer people stop to ask whether the thing should exist.</p>
+  <p class="line body" data-type><span class="ln fit">I’m a <span class="dots">product builder</span> who makes </span><span class="ln fit">niche ideas enjoyable for people </span><span class="ln fit">who never knew they needed them.</span></p>
+  <p class="line body" data-type><span class="ln fit loose">Anyone can ship fast now, but </span><span class="ln fit">fewer people stop to ask whether </span><span class="ln">the thing should exist.</span></p>
   <p class="line signoff" data-type>Sincerely,</p>
   <p class="name dots" data-type>Abel Angel</p>
 </div>
+
+<!-- Typewriter ink: slightly rough edges, an uneven baseline and a ribbon
+     that prints darker in places. Only paints; the words stay real text. -->
+<svg class="ink-defs" width="0" height="0" aria-hidden="true">
+  <filter id="typewriter-ink" x="-2%" y="-3%" width="104%" height="106%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="8" result="grain" />
+    <feDisplacementMap in="SourceGraphic" in2="grain" scale="0.7" xChannelSelector="R" yChannelSelector="G" result="rough" />
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="5" result="wave" />
+    <feDisplacementMap in="rough" in2="wave" scale="3" xChannelSelector="R" yChannelSelector="G" result="uneven" />
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="3" result="mottle" />
+    <feColorMatrix in="mottle" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.1 0 0 0 0.46" result="ribbon" />
+    <feComposite in="uneven" in2="ribbon" operator="in" />
+  </filter>
+</svg>
 
 <!-- Hide the words before first paint, until the typing starts. If the
      script below never loads, they come back on their own. -->
@@ -34,34 +52,39 @@
 
 <style>
   .hero-type {
-    /* the horses' ground line below is this wide too */
-    width: min(var(--card-w), 100%);
-    font-family: "SF Mono", ui-monospace, Menlo, monospace;
-    color: var(--ink-muted);
+    --type: #2f2b28;
+    width: 33.7ch; /* the longest line */
+    max-width: 100%;
+    font-family: "Courier Prime", "Courier New", Courier, monospace;
+    font-size: 22px;
+    line-height: 1.65;
+    color: var(--type);
+    filter: url(#typewriter-ink);
     user-select: text;
     -webkit-user-select: text;
   }
+  :global(:root[data-theme="dark"]) .hero-type { --type: #e6e1d5; }
+  .ink-defs { position: absolute; }
   p { margin: 0; }
-  .line {
-    font-size: 18px;
-    line-height: 29px;
-    letter-spacing: -0.05em;
-  }
-  .body { margin-top: 16px; }
-  .signoff { margin-top: 24px; }
+  .body,
+  .signoff { margin-top: 1.1em; }
+  /* paper.css mutes every .signoff; here it's the same ink */
+  .hero-type .signoff { color: inherit; }
+
+  .ln { display: block; white-space: nowrap; }
+  .fit { text-align-last: justify; }
+  .loose { letter-spacing: 0.045em; }
 
   .dots {
-    font-family: "Bianzhidai Pearl", "SF Mono", ui-monospace, monospace;
-    font-size: 25px;
-    /* taller than the words around it; don't let it push the lines apart */
+    font-family: "Bianzhidai Pearl", "Courier Prime", monospace;
+    /* Its x-height is taller than Courier Prime's: this evens them out */
+    font-size: 0.889em;
+    /* don't let it push the lines apart */
     line-height: 1px;
-    letter-spacing: 0;
-    color: var(--ink);
   }
-  /* The same size as "product builder" */
   .name {
-    margin-top: 12px;
-    line-height: 30px;
+    margin-top: 0.5em;
+    line-height: 28px;
   }
 
   /* ── While typing ── */
@@ -70,13 +93,24 @@
   .hero-type :global(.untyped) { opacity: 0; }
   /* No width of its own, so the words around it don't shift */
   .hero-type :global(.caret) {
-    border-left: 2px solid var(--ink);
+    border-left: 2px solid var(--type);
     margin-right: -2px;
   }
 
-  @media (max-width: 480px) {
-    .line { font-size: 16px; line-height: 26px; }
-    .dots { font-size: 20px; }
+  /* Phones, and windows too short for the full size above the horses */
+  @media (max-width: 520px), (max-height: 640px) {
+    .hero-type { font-size: 16px; line-height: 1.75; }
+  }
+  /* Phones held sideways: tight lines, so "Projects" stays on screen */
+  @media (max-height: 480px) {
+    .hero-type { line-height: 1.4; }
+  }
+  @media (max-width: 374px) {
+    .hero-type { font-size: 15px; }
+  }
+  @media (max-width: 349px) {
+    .hero-type { font-size: 16px; text-wrap: balance; }
+    .ln { display: inline; white-space: normal; letter-spacing: 0; }
   }
 </style>
 
@@ -160,10 +194,13 @@
       return;
     }
     root.classList.add("is-waiting");
-    // The dotted font first (or a second at most), so its words don't
-    // change width under the caret
+    // Both fonts first (or a second at most), so the words don't change
+    // width under the caret
     const font = Promise.race([
-      document.fonts.load('25px "Bianzhidai Pearl"').catch(() => {}),
+      Promise.all([
+        document.fonts.load('20px "Bianzhidai Pearl"'),
+        document.fonts.load('22px "Courier Prime"'),
+      ]).catch(() => {}),
       new Promise((r) => setTimeout(r, 1000)),
     ]);
     // Typed once the hero is on screen: a visitor who comes back to a
